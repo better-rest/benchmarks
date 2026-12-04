@@ -17,7 +17,7 @@ measured in the same run only.
 
 | Framework | Version |
 | --- | --- |
-| rest-rpc | 0.9.1 |
+| rest-rpc | 0.9.2 |
 | oRPC | 2.0.0-beta.54 |
 | Hono | 4.13.23 (`@hono/standard-validator` 0.4.1) |
 | Elysia | 2.0.0-rc.6 (`@elysia/eden` 2.0.0-rc.1) |
