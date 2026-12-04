@@ -95,7 +95,20 @@ Every framework serves every case in its own style:
 
 <!-- results:http -->
 
-Not measured yet: run `bun run bench:http`.
+Requests per second, Bun 1.4.5 and Node 26.13.1, 10s per case, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.6-3-cachyos.
+
+| Framework | Runtime | Average | `hello` | `params + query` | `json body` | `error` |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Bun | Bun | 123,787 | 136,517 | 125,264 | 102,275 | 131,092 |
+| Elysia | Bun | 113,431 | 130,783 | 122,305 | 93,899 | 106,737 |
+| rest-rpc | Bun | 99,691 | 124,682 | 107,222 | 81,700 | 85,158 |
+| Hono | Bun | 91,174 | 123,491 | 96,285 | 71,983 | 72,938 |
+| node:http | Node | 87,194 | 94,510 | 93,593 | 66,837 | 93,834 |
+| Fastify | Node | 65,676 | 82,329 | 80,456 | 54,768 | 45,149 |
+| rest-rpc | Node | 59,381 | 78,623 | 65,100 | 51,394 | 42,405 |
+| Hono | Node | 47,942 | 82,730 | 47,912 | 43,635 | 17,492 |
+| oRPC | Bun | 38,776 | 51,080 | 36,031 | 39,250 | 28,744 |
+| oRPC | Node | 33,430 | 53,728 | 20,150 | 33,757 | 26,084 |
 
 <!-- /results:http -->
 
@@ -120,7 +133,21 @@ Elysia app exceeds TypeScript's instantiation depth from about 120 resources.
 
 <!-- results:typecheck -->
 
-Not measured yet: run `bun run bench:typecheck`.
+Check time, TypeScript 7.0.2, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.6-3-cachyos:
+
+| Routes | rest-rpc | oRPC | Hono | Elysia |
+| --- | ---: | ---: | ---: | ---: |
+| 150 | 0.11 s | 0.04 s | 0.25 s | 0.13 s |
+| 600 | 0.44 s | 0.15 s | 0.94 s | 0.50 s |
+| 3,000 | 2.29 s | 0.78 s | 14.95 s | 2.87 s |
+
+Instantiations per route:
+
+| Routes | rest-rpc | oRPC | Hono | Elysia |
+| --- | ---: | ---: | ---: | ---: |
+| 150 | 1,199 | 251 | 3,016 | 1,271 |
+| 600 | 1,182 | 242 | 2,293 | 1,279 |
+| 3,000 | 1,178 | 240 | 2,246 | 1,415 |
 
 <!-- /results:typecheck -->
 
@@ -131,6 +158,13 @@ Not measured yet: run `bun run bench:typecheck`.
 
 <!-- results:bundle -->
 
-Not measured yet: run `bun run bench:bundle`.
+Bun 1.4.5:
+
+| Framework | Minified | Gzipped |
+| --- | ---: | ---: |
+| rest-rpc | 24.6 kB | 9.0 kB |
+| Hono | 24.7 kB | 9.8 kB |
+| oRPC | 51.6 kB | 16.8 kB |
+| Elysia | 189.2 kB | 67.4 kB |
 
 <!-- /results:bundle -->

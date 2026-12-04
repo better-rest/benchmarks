@@ -1,0 +1,115 @@
+{
+	"updated": "2026-12-04T18:03:23.977Z",
+	"machine": {
+		"cpu": "AMD Ryzen 7 5700X3D 8-Core Processor",
+		"cores": 16,
+		"os": "linux 7.3.6-3-cachyos"
+	},
+	"versions": {
+		"rest-rpc": "0.9.2",
+		"oRPC": "2.0.0-beta.54",
+		"Hono": "4.13.23",
+		"@hono/node-server": "2.1.11",
+		"Elysia": "2.0.0-rc.6",
+		"Fastify": "5.12.8",
+		"TypeScript": "7.0.2"
+	},
+	"results": [
+		{
+			"framework": "rest-rpc",
+			"routes": 150,
+			"instantiationsPerRoute": 1199,
+			"checkSeconds": 0.114,
+			"timedOut": false,
+			"errors": 0
+		},
+		{
+			"framework": "oRPC",
+			"routes": 150,
+			"instantiationsPerRoute": 251,
+			"checkSeconds": 0.04,
+			"timedOut": false,
+			"errors": 0
+		},
+		{
+			"framework": "Hono",
+			"routes": 150,
+			"instantiationsPerRoute": 3016,
+			"checkSeconds": 0.249,
+			"timedOut": false,
+			"errors": 0
+		},
+		{
+			"framework": "Elysia",
+			"routes": 150,
+			"instantiationsPerRoute": 1271,
+			"checkSeconds": 0.127,
+			"timedOut": false,
+			"errors": 0
+		},
+		{
+			"framework": "rest-rpc",
+			"routes": 600,
+			"instantiationsPerRoute": 1182,
+			"checkSeconds": 0.443,
+			"timedOut": false,
+			"errors": 0
+		},
+		{
+			"framework": "oRPC",
+			"routes": 600,
+			"instantiationsPerRoute": 242,
+			"checkSeconds": 0.15,
+			"timedOut": false,
+			"errors": 0
+		},
+		{
+			"framework": "Hono",
+			"routes": 600,
+			"instantiationsPerRoute": 2293,
+			"checkSeconds": 0.944,
+			"timedOut": false,
+			"errors": 0
+		},
+		{
+			"framework": "Elysia",
+			"routes": 600,
+			"instantiationsPerRoute": 1279,
+			"checkSeconds": 0.502,
+			"timedOut": false,
+			"errors": 0
+		},
+		{
+			"framework": "rest-rpc",
+			"routes": 3000,
+			"instantiationsPerRoute": 1178,
+			"checkSeconds": 2.29,
+			"timedOut": false,
+			"errors": 0
+		},
+		{
+			"framework": "oRPC",
+			"routes": 3000,
+			"instantiationsPerRoute": 240,
+			"checkSeconds": 0.778,
+			"timedOut": false,
+			"errors": 0
+		},
+		{
+			"framework": "Hono",
+			"routes": 3000,
+			"instantiationsPerRoute": 2246,
+			"checkSeconds": 14.951,
+			"timedOut": false,
+			"errors": 0
+		},
+		{
+			"framework": "Elysia",
+			"routes": 3000,
+			"instantiationsPerRoute": 1415,
+			"checkSeconds": 2.865,
+			"timedOut": false,
+			"errors": 0
+		}
+	]
+}
