@@ -8,14 +8,13 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
-	describeMachine,
 	machine,
-	markdownTable,
 	names as displayNames,
-	updateReadme,
-	updateReadmeVersions,
+	publish,
+	tablesMarkdown,
+	type TypecheckResults,
+	typecheckTables,
 	versions,
-	writeResults,
 } from "../report.ts";
 
 type Framework = {
@@ -281,18 +280,8 @@ const generate = (name: string, framework: Framework, resources: number) => {
 	return root;
 };
 
-type Result = {
-	framework: string;
-	routes: number;
-	instantiationsPerRoute: number | null;
-	/** `null` when the check timed out or failed. */
-	checkSeconds: number | null;
-	timedOut: boolean;
-	errors: number;
-};
-
 const routeCounts = counts.length ? counts : [150, 600, 3000];
-const results: Result[] = [];
+const results: TypecheckResults["results"] = [];
 for (const routes of routeCounts) {
 	for (const name of chosen) {
 		const framework = frameworks[name];
@@ -323,42 +312,13 @@ for (const routes of routeCounts) {
 	}
 }
 
-const table = (cell: (result: Result) => string | number | undefined) =>
-	markdownTable(
-		["Routes", ...chosen.map((name) => displayNames[name]!)],
-		routeCounts.map((routes) => [
-			routes,
-			...chosen.map((name) => {
-				const result = results.find((r) => r.routes === routes && r.framework === displayNames[name]);
-				return result && cell(result);
-			}),
-		]),
-	);
-const checkTimes = table((r) =>
-	r.checkSeconds === null ? (r.timedOut ? "timed out" : "–") : `${r.checkSeconds.toFixed(2)} s`,
-);
-const instantiations = table((r) => r.instantiationsPerRoute ?? "–");
-console.log(`\nCheck time:\n\n${checkTimes}\n\nInstantiations per route:\n\n${instantiations}\n`);
-
 // Only the default run of every framework at every route count is written,
 // so a partial run can't replace the published results.
-if (!process.argv.slice(2).length) {
-	const measuredVersions = await versions();
-	const measuredOn = machine();
-	await writeResults("typecheck", {
-		updated: new Date().toISOString(),
-		machine: measuredOn,
-		versions: measuredVersions,
-		results,
-	});
-	await updateReadme(
-		"typecheck",
-		[
-			`Check time, TypeScript ${measuredVersions.TypeScript}, on ${describeMachine(measuredOn)}:`,
-			checkTimes,
-			"Instantiations per route:",
-			instantiations,
-		].join("\n\n"),
-	);
-	await updateReadmeVersions();
-}
+const run: TypecheckResults = {
+	updated: new Date().toISOString(),
+	machine: machine(),
+	versions: await versions(),
+	results,
+};
+if (process.argv.slice(2).length) console.log(`\n${tablesMarkdown(typecheckTables(run))}\n`);
+else await publish("typecheck", run);

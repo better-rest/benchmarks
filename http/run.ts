@@ -16,14 +16,12 @@
 import {
 	type HttpMeasured,
 	type HttpResults,
-	httpReadmeBlock,
 	httpTable,
 	machine,
+	publish,
 	runtimeLabels,
-	updateReadme,
-	updateReadmeVersions,
+	tablesMarkdown,
 	versions,
-	writeResults,
 } from "../report.ts";
 
 const port = 3737;
@@ -137,11 +135,10 @@ for (const { runtime, server } of targets) {
 }
 
 if (!check) {
-	const caseOrder = Object.keys(cases);
 	const byRuntime = (Object.keys(measured) as Runtime[]).map(
 		(runtime) => [runtimeLabels[runtime].label, runtimeLabels[runtime].baseline, measured[runtime]!] as const,
 	);
-	if (!complete) console.log(`\n${httpTable(caseOrder, byRuntime.map((entry) => [...entry]))}`);
+	if (!complete) console.log(`\n${tablesMarkdown([httpTable("", byRuntime.map((entry) => [...entry]))])}`);
 	else {
 		const runtimeVersions: Record<Runtime, string> = {
 			bun: Bun.version,
@@ -157,10 +154,6 @@ if (!check) {
 			),
 			versions: await versions(),
 		};
-		await writeResults("http", results);
-		const block = httpReadmeBlock(caseOrder, results);
-		console.log(`\n${block}\n`);
-		await updateReadme("http", block);
-		await updateReadmeVersions();
+		await publish("http", results);
 	}
 }

@@ -29,6 +29,11 @@ below:
 - `results/typecheck.json`: instantiations per route and check time.
 - `results/bundle.json`: bundle sizes in bytes.
 
+Each file also holds the tables this README shows, under `tables`, each a
+`caption`, `headers`, an `align` per column and `rows`, with every cell
+formatted text or `{ "code": text }`. The rest-rpc docs render them as they
+are. `bun report.ts` rebuilds the tables and this README from the results.
+
 Only a complete run writes them: a run of chosen cases, route counts or
 frameworks, or with `--check`, prints its tables and writes nothing.
 

@@ -31,5 +31,42 @@
 			"minifiedBytes": 189211,
 			"gzippedBytes": 67406
 		}
+	],
+	"tables": [
+		{
+			"caption": "Bun 1.4.5:",
+			"headers": [
+				"Framework",
+				"Minified",
+				"Gzipped"
+			],
+			"align": [
+				"left",
+				"right",
+				"right"
+			],
+			"rows": [
+				[
+					"rest-rpc",
+					"24.6 kB",
+					"9.0 kB"
+				],
+				[
+					"Hono",
+					"24.7 kB",
+					"9.8 kB"
+				],
+				[
+					"oRPC",
+					"51.6 kB",
+					"16.8 kB"
+				],
+				[
+					"Elysia",
+					"189.2 kB",
+					"67.4 kB"
+				]
+			]
+		}
 	]
 }

@@ -111,5 +111,87 @@
 			"timedOut": false,
 			"errors": 0
 		}
+	],
+	"tables": [
+		{
+			"caption": "Check time, TypeScript 7.0.2, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.6-3-cachyos:",
+			"headers": [
+				"Routes",
+				"rest-rpc",
+				"oRPC",
+				"Hono",
+				"Elysia"
+			],
+			"align": [
+				"left",
+				"right",
+				"right",
+				"right",
+				"right"
+			],
+			"rows": [
+				[
+					"150",
+					"0.11 s",
+					"0.04 s",
+					"0.25 s",
+					"0.13 s"
+				],
+				[
+					"600",
+					"0.44 s",
+					"0.15 s",
+					"0.94 s",
+					"0.50 s"
+				],
+				[
+					"3,000",
+					"2.29 s",
+					"0.78 s",
+					"14.95 s",
+					"2.87 s"
+				]
+			]
+		},
+		{
+			"caption": "Instantiations per route:",
+			"headers": [
+				"Routes",
+				"rest-rpc",
+				"oRPC",
+				"Hono",
+				"Elysia"
+			],
+			"align": [
+				"left",
+				"right",
+				"right",
+				"right",
+				"right"
+			],
+			"rows": [
+				[
+					"150",
+					"1,199",
+					"251",
+					"3,016",
+					"1,271"
+				],
+				[
+					"600",
+					"1,182",
+					"242",
+					"2,293",
+					"1,279"
+				],
+				[
+					"3,000",
+					"1,178",
+					"240",
+					"2,246",
+					"1,415"
+				]
+			]
+		}
 	]
 }
