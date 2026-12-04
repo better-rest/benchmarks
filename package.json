@@ -4,7 +4,8 @@
 	"type": "module",
 	"scripts": {
 		"bench:http": "node http/run.ts",
-		"bench:typecheck": "node typecheck/run.ts"
+		"bench:typecheck": "node typecheck/run.ts",
+		"bench:bundle": "bun http/bundle.ts"
 	},
 	"dependencies": {
 		"@elysia/eden": "2.0.0-rc.1",

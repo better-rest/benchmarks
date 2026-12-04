@@ -21,6 +21,9 @@ type Framework = {
 	checks: (i: number) => string;
 };
 
+const groups = (names: string[]) =>
+	Array.from({ length: Math.ceil(names.length / 10) }, (_, i) => names.slice(i * 10, i * 10 + 10));
+
 const shared = `import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 export type Post = { id: string; title: string; body: string };
@@ -145,11 +148,20 @@ export const posts${i} = new Hono()
 	)
 	.delete("/:id", (c) => c.json({ ok: true }));
 `,
+		// Modules of ten resources, since one chain of every resource exceeds
+		// TypeScript's instantiation depth.
 		app: (names) => `import { Hono } from "hono";
 ${names.map((name) => `import { ${name} } from "./resources/${name}";`).join("\n")}
 
+${groups(names)
+	.map(
+		(group, i) =>
+			`const module${i} = new Hono()\n${group.map((name) => `\t.route("/${name}", ${name})`).join("\n")};`,
+	)
+	.join("\n")}
+
 export const app = new Hono()
-${names.map((name) => `\t.route("/${name}", ${name})`).join("\n")};
+${groups(names).map((_, i) => `\t.route("/", module${i})`).join("\n")};
 `,
 		client: `import { hc } from "hono/client";
 import type { app } from "./app";
@@ -199,11 +211,16 @@ export const posts${i} = new Elysia({ prefix: "/posts${i}" })
 	}))
 	.delete("/:id", () => ({ ok: true }));
 `,
+		// Modules of ten resources, as for Hono.
 		app: (names) => `import { Elysia } from "elysia";
 ${names.map((name) => `import { ${name} } from "./resources/${name}";`).join("\n")}
 
+${groups(names)
+	.map((group, i) => `const module${i} = new Elysia()\n${group.map((name) => `\t.use(${name})`).join("\n")};`)
+	.join("\n")}
+
 export const app = new Elysia()
-${names.map((name) => `\t.use(${name})`).join("\n")};
+${groups(names).map((_, i) => `\t.use(module${i})`).join("\n")};
 `,
 		client: `import { treaty } from "@elysia/eden";
 import type { app } from "./app";
