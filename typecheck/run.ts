@@ -3,11 +3,20 @@
 // typed client call for every route, then type-checks it with one
 // `tsc --singleThreaded`, stopped after five minutes.
 //
-//   node typecheck/run.ts                    every framework at 150, 600 and 3,000 routes
-//   node typecheck/run.ts 300 -- rest hono   chosen route counts and frameworks
-import { spawnSync } from "node:child_process";
+//   bun typecheck/run.ts                        every framework at 150, 600 and 3,000 routes
+//   bun typecheck/run.ts 300 -- rest-rpc hono   chosen route counts and frameworks
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import {
+	describeMachine,
+	machine,
+	markdownTable,
+	names as displayNames,
+	updateReadme,
+	updateReadmeVersions,
+	versions,
+	writeResults,
+} from "../report.ts";
 
 type Framework = {
 	/** The resource `posts${i}`, exported under that name. */
@@ -32,7 +41,7 @@ export declare const schema: <T>() => StandardSchemaV1<T>;
 `;
 
 const frameworks: Record<string, Framework> = {
-	rest: {
+	"rest-rpc": {
 		resource: (i) => `import { route } from "@rest-rpc/server";
 import { post, schema } from "../shared";
 
@@ -248,7 +257,7 @@ export const wrong: number | null = (await client.posts${i}({ id: "1" }).get()).
 	},
 };
 
-const dir = import.meta.dirname;
+const dir = import.meta.dir;
 const tsc = path.resolve(dir, "../node_modules/.bin/tsc");
 const split = process.argv.indexOf("--");
 const counts = (split === -1 ? process.argv.slice(2) : process.argv.slice(2, split)).map(Number);
@@ -272,31 +281,84 @@ const generate = (name: string, framework: Framework, resources: number) => {
 	return root;
 };
 
-const rows = [];
-for (const routes of counts.length ? counts : [150, 600, 3000]) {
+type Result = {
+	framework: string;
+	routes: number;
+	instantiationsPerRoute: number | null;
+	/** `null` when the check timed out or failed. */
+	checkSeconds: number | null;
+	timedOut: boolean;
+	errors: number;
+};
+
+const routeCounts = counts.length ? counts : [150, 600, 3000];
+const results: Result[] = [];
+for (const routes of routeCounts) {
 	for (const name of chosen) {
 		const framework = frameworks[name];
 		if (!framework) throw new Error(`Unknown framework ${name}.`);
 		const cwd = generate(name, framework, Math.ceil(routes / 5));
-		const result = spawnSync(tsc, ["-p", ".", "--singleThreaded", "--extendedDiagnostics"], {
+		const result = Bun.spawnSync([tsc, "-p", ".", "--singleThreaded", "--extendedDiagnostics"], {
 			cwd,
-			encoding: "utf8",
 			timeout: 300_000,
 			maxBuffer: 1 << 26,
 		});
-		const output = result.stdout ?? "";
-		const value = (label: string) => new RegExp(`^${label}:\\s+([\\d.]+)`, "m").exec(output)?.[1];
+		const output = result.stdout.toString();
+		const value = (label: string) => {
+			const match = new RegExp(`^${label}:\\s+([\\d.]+)`, "m").exec(output)?.[1];
+			return match === undefined ? null : Number(match);
+		};
 		const errors = output.split("\n").filter((line) => line.includes("error TS"));
-		const instantiations = Number(value("Instantiations"));
-		rows.push({
-			framework: name,
+		const instantiations = value("Instantiations");
+		results.push({
+			framework: displayNames[name]!,
 			routes,
-			"inst/route": value("Instantiations") ? Math.round(instantiations / routes) : "–",
-			"check (s)": value("Check time") ?? (result.error ? "timed out" : "–"),
+			instantiationsPerRoute: instantiations === null ? null : Math.round(instantiations / routes),
+			checkSeconds: value("Check time"),
+			timedOut: result.exitedDueToTimeout ?? false,
 			errors: errors.length,
 		});
-		console.log(rows.at(-1));
+		console.log(results.at(-1));
 		for (const error of errors.slice(0, 3)) console.log(`  ${error}`);
 	}
 }
-console.table(rows);
+
+const table = (cell: (result: Result) => string | number | undefined) =>
+	markdownTable(
+		["Routes", ...chosen.map((name) => displayNames[name]!)],
+		routeCounts.map((routes) => [
+			routes,
+			...chosen.map((name) => {
+				const result = results.find((r) => r.routes === routes && r.framework === displayNames[name]);
+				return result && cell(result);
+			}),
+		]),
+	);
+const checkTimes = table((r) =>
+	r.checkSeconds === null ? (r.timedOut ? "timed out" : "–") : `${r.checkSeconds.toFixed(2)} s`,
+);
+const instantiations = table((r) => r.instantiationsPerRoute ?? "–");
+console.log(`\nCheck time:\n\n${checkTimes}\n\nInstantiations per route:\n\n${instantiations}\n`);
+
+// Only the default run of every framework at every route count is written,
+// so a partial run can't replace the published results.
+if (!process.argv.slice(2).length) {
+	const measuredVersions = await versions();
+	const measuredOn = machine();
+	await writeResults("typecheck", {
+		updated: new Date().toISOString(),
+		machine: measuredOn,
+		versions: measuredVersions,
+		results,
+	});
+	await updateReadme(
+		"typecheck",
+		[
+			`Check time, TypeScript ${measuredVersions.TypeScript}, on ${describeMachine(measuredOn)}:`,
+			checkTimes,
+			"Instantiations per route:",
+			instantiations,
+		].join("\n\n"),
+	);
+	await updateReadmeVersions();
+}

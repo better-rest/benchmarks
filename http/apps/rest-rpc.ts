@@ -1,14 +1,17 @@
-import { createApp, route } from "@rest-rpc/server";
-import { passthrough, type Post, serve } from "./shared.ts";
+// The routes, served by bun/rest-rpc.ts and node/rest-rpc.ts.
+import { route } from "@rest-rpc/server";
+import { passthrough, type Post } from "../shared.ts";
 
 const posts = new Map<string, Post>();
 
-const router = {
+export const router = {
 	hello: route.get("/").handler(() => ({ message: "Hello, World!" })),
 	query: route
 		.get("/id/:id")
 		.query(passthrough<{ name: string }>())
-		.handler(({ params, query }) => ({ id: params.id, name: query.name })),
+		.handler(({ params, query, respond }) =>
+			respond(`${params.id} ${query.name}`, { headers: { "content-type": "text/plain" } }),
+		),
 	echo: route
 		.post("/json")
 		.body(passthrough<unknown>())
@@ -16,13 +19,11 @@ const router = {
 	posts: {
 		get: route
 			.get("/posts/:id")
-			.error("POST_NOT_FOUND", { status: 404, data: passthrough<{ id: string }>() })
+			.error("POST_NOT_FOUND", { status: 404 })
 			.handler(({ params, errors }) => {
 				const post = posts.get(params.id);
-				if (!post) throw errors.POST_NOT_FOUND({ data: { id: params.id } });
+				if (!post) throw errors.POST_NOT_FOUND();
 				return post;
 			}),
 	},
 };
-
-serve(createApp(router));

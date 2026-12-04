@@ -1,0 +1,6 @@
+import { createApp } from "@rest-rpc/server";
+import { router } from "../apps/rest-rpc.ts";
+import { port } from "../shared.ts";
+
+// The routes go on Bun's router.
+Bun.serve({ ...createApp(router), port });
