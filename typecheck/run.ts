@@ -4,7 +4,7 @@
 // `tsc --singleThreaded`, stopped after five minutes.
 //
 //   bun typecheck/run.ts                        every framework at 150, 600 and 3,000 routes
-//   bun typecheck/run.ts 300 -- rest-rpc hono   chosen route counts and frameworks
+//   bun typecheck/run.ts 300 -- better-rest hono   chosen route counts and frameworks
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
@@ -40,7 +40,7 @@ export declare const schema: <T>() => StandardSchemaV1<T>;
 `;
 
 const frameworks: Record<string, Framework> = {
-	"rest-rpc": {
+	"better-rest": {
 		resource: (i) => `import { route } from "@rest-rpc/server";
 import { post, schema } from "../shared";
 

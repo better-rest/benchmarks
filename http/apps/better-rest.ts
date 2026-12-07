@@ -1,4 +1,4 @@
-// The routes, served by bun/rest-rpc.ts and node/rest-rpc.ts.
+// The routes, served by bun/better-rest.ts and node/better-rest.ts.
 import { route } from "@rest-rpc/server";
 import { passthrough, type Post } from "../shared.ts";
 

@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "rest-rpc-benchmarks",
+      "name": "better-rest-benchmarks",
       "dependencies": {
         "@elysia/eden": "2.0.0-rc.1",
         "@fastify/error": "4.3.0",

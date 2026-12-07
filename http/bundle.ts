@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 import { type BundleResults, names, publish, versions } from "../report.ts";
 
 const results: BundleResults["results"] = [];
-for (const framework of ["rest-rpc", "hono", "orpc", "elysia"]) {
+for (const framework of ["better-rest", "hono", "orpc", "elysia"]) {
 	const result = await Bun.build({
 		entrypoints: [new URL(`./bun/${framework}.ts`, import.meta.url).pathname],
 		target: "bun",

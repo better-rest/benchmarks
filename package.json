@@ -1,5 +1,5 @@
 {
-	"name": "rest-rpc-benchmarks",
+	"name": "better-rest-benchmarks",
 	"private": true,
 	"type": "module",
 	"scripts": {

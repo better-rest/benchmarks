@@ -5,8 +5,8 @@
 //
 //   bun http/run.ts                             every case on every server
 //   bun http/run.ts error json                  chosen cases
-//   bun http/run.ts --servers=rest-rpc,hono     chosen servers, on every runtime
-//   bun http/run.ts --servers=node/rest-rpc     a server on one runtime
+//   bun http/run.ts --servers=better-rest,hono     chosen servers, on every runtime
+//   bun http/run.ts --servers=node/better-rest     a server on one runtime
 //   bun http/run.ts --servers=node              every server on one runtime
 //   bun http/run.ts --check                     each request once, printed
 //   bun http/run.ts --dry-run                   print the results, write nothing
@@ -30,8 +30,8 @@ const base = `http://127.0.0.1:${port}`;
 // server without a framework, the floor for the others. Elysia runs on Bun
 // only, Fastify on Node only.
 const runtimes = {
-	bun: { command: process.execPath, servers: ["baseline", "rest-rpc", "elysia", "hono", "orpc"] },
-	node: { command: "node", servers: ["baseline", "rest-rpc", "hono", "orpc", "fastify"] },
+	bun: { command: process.execPath, servers: ["baseline", "better-rest", "elysia", "hono", "orpc"] },
+	node: { command: "node", servers: ["baseline", "better-rest", "hono", "orpc", "fastify"] },
 };
 type Runtime = keyof typeof runtimes;
 type Request = { method?: string; path: string; body?: string };

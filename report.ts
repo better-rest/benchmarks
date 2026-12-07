@@ -1,5 +1,5 @@
 // Shared by the benchmarks: writes their results to `results/*.json` with the
-// tables they show, which the rest-rpc docs read, and the same tables to
+// tables they show, which the better-rest docs read, and the same tables to
 // README.md as Markdown.
 //
 //   bun report.ts    rebuilds the tables and the README from results/*.json
@@ -11,7 +11,7 @@ const root = import.meta.dir;
 export const names: Record<string, string> = {
 	// Named by runtime in the HTTP table.
 	baseline: "Baseline",
-	"rest-rpc": "rest-rpc",
+	"better-rest": "better-rest",
 	elysia: "Elysia",
 	hono: "Hono",
 	orpc: "oRPC",
@@ -31,7 +31,7 @@ const installed = async (name: string) =>
 
 /** The installed version of each package the benchmarks compare. */
 export const versions = async () => ({
-	"rest-rpc": await installed("@rest-rpc/server"),
+	"better-rest": await installed("@rest-rpc/server"),
 	oRPC: await installed("@orpc/server"),
 	Hono: await installed("hono"),
 	"@hono/node-server": await installed("@hono/node-server"),
@@ -251,7 +251,7 @@ const updateReadme = async (name: string, content: string) => {
 
 // The packages of each framework in the versions table, the framework first.
 const packages: [string, string[]][] = [
-	["rest-rpc", ["@rest-rpc/server"]],
+	["better-rest", ["@rest-rpc/server"]],
 	["oRPC", ["@orpc/server"]],
 	["Hono", ["hono", "@hono/standard-validator", "@hono/node-server"]],
 	["Elysia", ["elysia", "@elysia/eden"]],

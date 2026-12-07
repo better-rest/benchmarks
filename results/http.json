@@ -12,28 +12,28 @@
 			"results": {
 				"hello": {
 					"baseline": 136517,
-					"rest-rpc": 124682,
+					"better-rest": 124682,
 					"elysia": 130783,
 					"hono": 123491,
 					"orpc": 51080
 				},
 				"params + query": {
 					"baseline": 125264,
-					"rest-rpc": 107222,
+					"better-rest": 107222,
 					"elysia": 122305,
 					"hono": 96285,
 					"orpc": 36031
 				},
 				"json body": {
 					"baseline": 102275,
-					"rest-rpc": 81700,
+					"better-rest": 81700,
 					"elysia": 93899,
 					"hono": 71983,
 					"orpc": 39250
 				},
 				"error": {
 					"baseline": 131092,
-					"rest-rpc": 85158,
+					"better-rest": 85158,
 					"elysia": 106737,
 					"hono": 72938,
 					"orpc": 28744
@@ -52,28 +52,28 @@
 			"results": {
 				"hello": {
 					"baseline": 94510,
-					"rest-rpc": 78623,
+					"better-rest": 78623,
 					"hono": 82730,
 					"orpc": 53728,
 					"fastify": 82329
 				},
 				"params + query": {
 					"baseline": 93593,
-					"rest-rpc": 65100,
+					"better-rest": 65100,
 					"hono": 47912,
 					"orpc": 20150,
 					"fastify": 80456
 				},
 				"json body": {
 					"baseline": 66837,
-					"rest-rpc": 51394,
+					"better-rest": 51394,
 					"hono": 43635,
 					"orpc": 33757,
 					"fastify": 54768
 				},
 				"error": {
 					"baseline": 93834,
-					"rest-rpc": 42405,
+					"better-rest": 42405,
 					"hono": 17492,
 					"orpc": 26084,
 					"fastify": 45149
@@ -82,7 +82,7 @@
 		}
 	},
 	"versions": {
-		"rest-rpc": "0.9.2",
+		"better-rest": "0.9.2",
 		"oRPC": "2.0.0-beta.54",
 		"Hono": "4.13.23",
 		"@hono/node-server": "2.1.11",
@@ -139,7 +139,7 @@
 					"106,737"
 				],
 				[
-					"rest-rpc",
+					"better-rest",
 					"Bun",
 					"99,691",
 					"124,682",
@@ -175,7 +175,7 @@
 					"45,149"
 				],
 				[
-					"rest-rpc",
+					"better-rest",
 					"Node",
 					"59,381",
 					"78,623",
