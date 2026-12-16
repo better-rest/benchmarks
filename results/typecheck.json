@@ -1,25 +1,26 @@
 {
-	"updated": "2026-12-04T18:03:23.977Z",
+	"updated": "2026-12-16T18:43:02.674Z",
 	"machine": {
 		"cpu": "AMD Ryzen 7 5700X3D 8-Core Processor",
 		"cores": 16,
-		"os": "linux 7.3.6-3-cachyos"
+		"os": "linux 7.3.8-1-cachyos"
 	},
 	"versions": {
-		"better-rest": "0.9.2",
-		"oRPC": "2.0.0-beta.54",
-		"Hono": "4.13.23",
-		"@hono/node-server": "2.1.11",
-		"Elysia": "2.0.0-rc.6",
-		"Fastify": "5.12.8",
+		"better-rest": "0.3.0",
+		"oRPC": "2.0.0-beta.55",
+		"Hono": "5.0.3",
+		"@hono/node-server": "2.1.13",
+		"Elysia": "2.0.0-rc.9",
+		"@elysia/node": "2.0.0-rc.2",
+		"Fastify": "5.12.10",
 		"TypeScript": "7.0.2"
 	},
 	"results": [
 		{
 			"framework": "better-rest",
 			"routes": 150,
-			"instantiationsPerRoute": 1199,
-			"checkSeconds": 0.114,
+			"instantiationsPerRoute": 1214,
+			"checkSeconds": 0.119,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -27,15 +28,15 @@
 			"framework": "oRPC",
 			"routes": 150,
 			"instantiationsPerRoute": 251,
-			"checkSeconds": 0.04,
+			"checkSeconds": 0.044,
 			"timedOut": false,
 			"errors": 0
 		},
 		{
 			"framework": "Hono",
 			"routes": 150,
-			"instantiationsPerRoute": 3016,
-			"checkSeconds": 0.249,
+			"instantiationsPerRoute": 3129,
+			"checkSeconds": 0.271,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -43,15 +44,15 @@
 			"framework": "Elysia",
 			"routes": 150,
 			"instantiationsPerRoute": 1271,
-			"checkSeconds": 0.127,
+			"checkSeconds": 0.126,
 			"timedOut": false,
 			"errors": 0
 		},
 		{
 			"framework": "better-rest",
 			"routes": 600,
-			"instantiationsPerRoute": 1182,
-			"checkSeconds": 0.443,
+			"instantiationsPerRoute": 1197,
+			"checkSeconds": 0.458,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -59,15 +60,15 @@
 			"framework": "oRPC",
 			"routes": 600,
 			"instantiationsPerRoute": 242,
-			"checkSeconds": 0.15,
+			"checkSeconds": 0.153,
 			"timedOut": false,
 			"errors": 0
 		},
 		{
 			"framework": "Hono",
 			"routes": 600,
-			"instantiationsPerRoute": 2293,
-			"checkSeconds": 0.944,
+			"instantiationsPerRoute": 2388,
+			"checkSeconds": 1.029,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -75,15 +76,15 @@
 			"framework": "Elysia",
 			"routes": 600,
 			"instantiationsPerRoute": 1279,
-			"checkSeconds": 0.502,
+			"checkSeconds": 0.501,
 			"timedOut": false,
 			"errors": 0
 		},
 		{
 			"framework": "better-rest",
 			"routes": 3000,
-			"instantiationsPerRoute": 1178,
-			"checkSeconds": 2.29,
+			"instantiationsPerRoute": 1192,
+			"checkSeconds": 2.387,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -91,15 +92,15 @@
 			"framework": "oRPC",
 			"routes": 3000,
 			"instantiationsPerRoute": 240,
-			"checkSeconds": 0.778,
+			"checkSeconds": 0.797,
 			"timedOut": false,
 			"errors": 0
 		},
 		{
 			"framework": "Hono",
 			"routes": 3000,
-			"instantiationsPerRoute": 2246,
-			"checkSeconds": 14.951,
+			"instantiationsPerRoute": 2364,
+			"checkSeconds": 15.457,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -107,14 +108,14 @@
 			"framework": "Elysia",
 			"routes": 3000,
 			"instantiationsPerRoute": 1415,
-			"checkSeconds": 2.865,
+			"checkSeconds": 2.878,
 			"timedOut": false,
 			"errors": 0
 		}
 	],
 	"tables": [
 		{
-			"caption": "Check time, TypeScript 7.0.2, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.6-3-cachyos:",
+			"caption": "Check time, TypeScript 7.0.2, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.8-1-cachyos:",
 			"headers": [
 				"Routes",
 				"better-rest",
@@ -132,24 +133,24 @@
 			"rows": [
 				[
 					"150",
-					"0.11 s",
+					"0.12 s",
 					"0.04 s",
-					"0.25 s",
+					"0.27 s",
 					"0.13 s"
 				],
 				[
 					"600",
-					"0.44 s",
+					"0.46 s",
 					"0.15 s",
-					"0.94 s",
+					"1.03 s",
 					"0.50 s"
 				],
 				[
 					"3,000",
-					"2.29 s",
-					"0.78 s",
-					"14.95 s",
-					"2.87 s"
+					"2.39 s",
+					"0.80 s",
+					"15.46 s",
+					"2.88 s"
 				]
 			]
 		},
@@ -172,23 +173,23 @@
 			"rows": [
 				[
 					"150",
-					"1,199",
+					"1,214",
 					"251",
-					"3,016",
+					"3,129",
 					"1,271"
 				],
 				[
 					"600",
-					"1,182",
+					"1,197",
 					"242",
-					"2,293",
+					"2,388",
 					"1,279"
 				],
 				[
 					"3,000",
-					"1,178",
+					"1,192",
 					"240",
-					"2,246",
+					"2,364",
 					"1,415"
 				]
 			]

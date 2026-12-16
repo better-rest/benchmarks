@@ -43,25 +43,24 @@ frameworks, or with `--check`, prints its tables and writes nothing.
 
 | Framework | Version |
 | --- | --- |
-| better-rest | 0.9.2 |
-| oRPC | 2.0.0-beta.54 |
-| Hono | 4.13.23 (`@hono/standard-validator` 0.4.1, `@hono/node-server` 2.1.11) |
-| Elysia | 2.0.0-rc.6 (`@elysia/eden` 2.0.0-rc.1) |
-| Fastify | 5.12.8 (`@fastify/error` 4.3.0) |
+| better-rest | 0.3.0 |
+| oRPC | 2.0.0-beta.55 |
+| Hono | 5.0.3 (`@hono/node-server` 2.1.13) |
+| Elysia | 2.0.0-rc.9 (`@elysia/eden` 2.0.0-rc.2, `@elysia/node` 2.0.0-rc.2) |
+| Fastify | 5.12.10 (`@fastify/error` 4.3.0) |
 | TypeScript | 7.0.2 |
 
 <!-- /results:versions -->
 
 ## HTTP Throughput
 
-`http/apps/` defines the better-rest, Hono and oRPC apps once. `http/bun/` and
+`http/apps/` defines the better-rest, Hono, Elysia and oRPC apps once. `http/bun/` and
 `http/node/` serve them on each runtime with the framework's own adapter for
 it, along with:
 
 - **`baseline`:** the runtime's own server (Bun's routes, or `node:http`)
   doing each case's reading and writing with no framework and no validation,
   the floor for the frameworks' overhead.
-- **Elysia** on Bun only: Elysia 2.0 has no Node adapter.
 - **Fastify** on Node only.
 
 `http/run.ts` runs every server on Bun, then on Node. Each server starts
@@ -90,30 +89,33 @@ Every framework serves every case in its own style:
 - **Validation.** Every input a case reads goes through a schema. The schema
   is a Standard Schema that accepts any value, so the numbers measure each
   framework's validation plumbing rather than a schema library. Fastify runs
-  it through its validator compiler.
+  it through its validator compiler, and Hono through `defineHandler()`, new in
+  Hono 5 and marked experimental.
 - **Errors.** Every framework throws its own error: better-rest and oRPC their
   typed errors, Hono an `HTTPException`, Elysia `status(404, ...)` and
-  Fastify an `@fastify/error` error.
+  Fastify an `@fastify/error` error. The baselines throw and catch an `Error`
+  subclass.
 - **oRPC** is served with its OpenAPI (REST) handler. It JSON-encodes a
   returned string, even with a `text/plain` header, so it answers plain text
   with a `Blob`, which it sends as a file.
 
 <!-- results:http -->
 
-Requests per second, Bun 1.4.5 and Node 26.13.1, 10s per case, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.6-3-cachyos.
+Requests per second, Bun 1.5.0-canary.1+9604beadf and Node 26.15.0, 10s per case, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.8-1-cachyos.
 
 | Framework | Runtime | Average | `hello` | `params + query` | `json body` | `error` |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Bun | Bun | 123,787 | 136,517 | 125,264 | 102,275 | 131,092 |
-| Elysia | Bun | 113,431 | 130,783 | 122,305 | 93,899 | 106,737 |
-| better-rest | Bun | 99,691 | 124,682 | 107,222 | 81,700 | 85,158 |
-| Hono | Bun | 91,174 | 123,491 | 96,285 | 71,983 | 72,938 |
-| node:http | Node | 87,194 | 94,510 | 93,593 | 66,837 | 93,834 |
-| Fastify | Node | 65,676 | 82,329 | 80,456 | 54,768 | 45,149 |
-| better-rest | Node | 59,381 | 78,623 | 65,100 | 51,394 | 42,405 |
-| Hono | Node | 47,942 | 82,730 | 47,912 | 43,635 | 17,492 |
-| oRPC | Bun | 38,776 | 51,080 | 36,031 | 39,250 | 28,744 |
-| oRPC | Node | 33,430 | 53,728 | 20,150 | 33,757 | 26,084 |
+| Bun | Bun | 134,129 | 153,473 | 136,357 | 116,758 | 129,928 |
+| Elysia | Bun | 127,685 | 147,986 | 133,851 | 111,847 | 117,055 |
+| better-rest | Bun | 120,912 | 145,912 | 118,759 | 108,007 | 110,968 |
+| Hono | Bun | 109,740 | 140,019 | 118,231 | 88,392 | 92,317 |
+| node:http | Node | 82,031 | 96,752 | 93,085 | 69,867 | 68,419 |
+| Fastify | Node | 69,226 | 88,918 | 86,594 | 54,129 | 47,261 |
+| better-rest | Node | 64,567 | 86,609 | 66,579 | 51,736 | 53,343 |
+| Elysia | Node | 64,401 | 83,703 | 71,668 | 50,439 | 51,793 |
+| oRPC | Bun | 51,532 | 68,704 | 49,433 | 52,081 | 35,910 |
+| Hono | Node | 47,490 | 83,579 | 47,101 | 42,210 | 17,068 |
+| oRPC | Node | 33,499 | 53,940 | 19,977 | 33,605 | 26,472 |
 
 <!-- /results:http -->
 
@@ -138,21 +140,21 @@ Elysia app exceeds TypeScript's instantiation depth from about 120 resources.
 
 <!-- results:typecheck -->
 
-Check time, TypeScript 7.0.2, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.6-3-cachyos:
+Check time, TypeScript 7.0.2, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.8-1-cachyos:
 
 | Routes | better-rest | oRPC | Hono | Elysia |
 | --- | ---: | ---: | ---: | ---: |
-| 150 | 0.11 s | 0.04 s | 0.25 s | 0.13 s |
-| 600 | 0.44 s | 0.15 s | 0.94 s | 0.50 s |
-| 3,000 | 2.29 s | 0.78 s | 14.95 s | 2.87 s |
+| 150 | 0.12 s | 0.04 s | 0.27 s | 0.13 s |
+| 600 | 0.46 s | 0.15 s | 1.03 s | 0.50 s |
+| 3,000 | 2.39 s | 0.80 s | 15.46 s | 2.88 s |
 
 Instantiations per route:
 
 | Routes | better-rest | oRPC | Hono | Elysia |
 | --- | ---: | ---: | ---: | ---: |
-| 150 | 1,199 | 251 | 3,016 | 1,271 |
-| 600 | 1,182 | 242 | 2,293 | 1,279 |
-| 3,000 | 1,178 | 240 | 2,246 | 1,415 |
+| 150 | 1,214 | 251 | 3,129 | 1,271 |
+| 600 | 1,197 | 242 | 2,388 | 1,279 |
+| 3,000 | 1,192 | 240 | 2,364 | 1,415 |
 
 <!-- /results:typecheck -->
 
@@ -163,13 +165,13 @@ Instantiations per route:
 
 <!-- results:bundle -->
 
-Bun 1.4.5:
+Bun 1.5.0-canary.1+9604beadf:
 
 | Framework | Minified | Gzipped |
 | --- | ---: | ---: |
-| better-rest | 24.6 kB | 9.0 kB |
+| better-rest | 22.3 kB | 8.2 kB |
 | Hono | 24.7 kB | 9.8 kB |
-| oRPC | 51.6 kB | 16.8 kB |
-| Elysia | 189.2 kB | 67.4 kB |
+| oRPC | 51.7 kB | 16.7 kB |
+| Elysia | 156.3 kB | 58.9 kB |
 
 <!-- /results:bundle -->
