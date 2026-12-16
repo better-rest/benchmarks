@@ -14,6 +14,7 @@
 // A run of every case on every server writes its results to results/http.json
 // and README.md. A run of chosen cases or servers only prints them.
 import {
+	bunVersion,
 	type HttpMeasured,
 	type HttpResults,
 	httpTable,
@@ -27,11 +28,11 @@ import {
 const port = 3737;
 const base = `http://127.0.0.1:${port}`;
 // Servers by file name, in http/<runtime>/. `baseline` is each runtime's own
-// server without a framework, the floor for the others. Elysia runs on Bun
-// only, Fastify on Node only.
+// server without a framework, the floor for the others. Fastify runs on
+// Node only.
 const runtimes = {
 	bun: { command: process.execPath, servers: ["baseline", "better-rest", "elysia", "hono", "orpc"] },
-	node: { command: "node", servers: ["baseline", "better-rest", "hono", "orpc", "fastify"] },
+	node: { command: "node", servers: ["baseline", "better-rest", "elysia", "hono", "orpc", "fastify"] },
 };
 type Runtime = keyof typeof runtimes;
 type Request = { method?: string; path: string; body?: string };
@@ -141,7 +142,7 @@ if (!check) {
 	if (!complete) console.log(`\n${tablesMarkdown([httpTable("", byRuntime.map((entry) => [...entry]))])}`);
 	else {
 		const runtimeVersions: Record<Runtime, string> = {
-			bun: Bun.version,
+			bun: bunVersion(),
 			node: Bun.spawnSync(["node", "--version"]).stdout.toString().trim().replace(/^v/, ""),
 		};
 		const updated = new Date().toISOString();

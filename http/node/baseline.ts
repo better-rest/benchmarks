@@ -6,6 +6,13 @@ import { type Post, port } from "../shared.ts";
 
 const posts = new Map<string, Post>();
 
+// Thrown and caught as in the frameworks, so the error case isn't just another
+// JSON response.
+class PostNotFound extends Error {
+	status = 404;
+	code = "POST_NOT_FOUND";
+}
+
 const json = (response: ServerResponse, value: unknown, status = 200) => {
 	const body = JSON.stringify(value);
 	response
@@ -37,9 +44,14 @@ createServer((request, response) => {
 		return;
 	}
 	if (request.method === "GET" && first === "posts" && id) {
-		const post = posts.get(id);
-		if (!post) return json(response, { code: "POST_NOT_FOUND" }, 404);
-		return json(response, post);
+		try {
+			const post = posts.get(id);
+			if (!post) throw new PostNotFound();
+			return json(response, post);
+		} catch (error) {
+			if (error instanceof PostNotFound) return json(response, { code: error.code }, error.status);
+			return json(response, { code: "INTERNAL_SERVER_ERROR" }, 500);
+		}
 	}
 	response.writeHead(404).end("Not Found");
 }).listen(port);

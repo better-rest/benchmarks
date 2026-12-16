@@ -4,6 +4,13 @@ import { type Post, port } from "../shared.ts";
 
 const posts = new Map<string, Post>();
 
+// Thrown and caught as in the frameworks, so the error case isn't just another
+// JSON response.
+class PostNotFound extends Error {
+	status = 404;
+	code = "POST_NOT_FOUND";
+}
+
 Bun.serve({
 	port,
 	fetch: () => new Response("Not Found", { status: 404 }),
@@ -14,8 +21,13 @@ Bun.serve({
 		"/json": { POST: async (request: Request) => Response.json(await request.json()) },
 		"/posts/:id": (request: Bun.BunRequest<"/posts/:id">) => {
 			const post = posts.get(request.params.id);
-			if (!post) return Response.json({ code: "POST_NOT_FOUND" }, { status: 404 });
+			if (!post) throw new PostNotFound();
 			return Response.json(post);
 		},
+	},
+	error: (error) => {
+		if (error instanceof PostNotFound)
+			return Response.json({ code: error.code }, { status: error.status });
+		return new Response("Internal Server Error", { status: 500 });
 	},
 });

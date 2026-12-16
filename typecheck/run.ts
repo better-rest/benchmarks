@@ -41,7 +41,7 @@ export declare const schema: <T>() => StandardSchemaV1<T>;
 
 const frameworks: Record<string, Framework> = {
 	"better-rest": {
-		resource: (i) => `import { route } from "@rest-rpc/server";
+		resource: (i) => `import { route } from "@better-rest/server";
 import { post, schema } from "../shared";
 
 export const posts${i} = {
@@ -62,7 +62,7 @@ export const posts${i} = {
 
 export const app = { ${names.join(", ")} };
 `,
-		client: `import { createClient } from "@rest-rpc/server";
+		client: `import { createClient } from "@better-rest/server";
 import { app } from "./app";
 
 export const client = createClient(app, { origin: "http://localhost" });
@@ -140,19 +140,29 @@ await client.posts${i}.create({ title: 1, body: "b" });
 export const wrong: number = await client.posts${i}.get({ id: "1" });
 `,
 	},
+	// `defineHandler()` doesn't infer the path's params, so a validated route that
+	// reads one validates it too.
 	hono: {
-		resource: (i) => `import { sValidator } from "@hono/standard-validator";
-import { Hono } from "hono";
+		resource: (i) => `import { Hono } from "hono";
+import { defineHandler } from "hono/handler";
 import { post, schema } from "../shared";
 
 export const posts${i} = new Hono()
-	.get("/", sValidator("query", schema<{ limit?: string }>()), (c) => c.json([post]))
+	.get("/", defineHandler({ query: schema<{ limit?: string }>() })(() => [post]))
 	.get("/:id", (c) => c.json({ ...post, id: c.req.param("id") }))
-	.post("/", sValidator("json", schema<{ title: string; body: string }>()), (c) =>
-		c.json({ id: "1", ...c.req.valid("json") }),
+	.post(
+		"/",
+		defineHandler({ json: schema<{ title: string; body: string }>() })((_, { json }) => ({
+			id: "1",
+			...json,
+		})),
 	)
-	.patch("/:id", sValidator("json", schema<{ title?: string; body?: string }>()), (c) =>
-		c.json({ ...post, ...c.req.valid("json"), id: c.req.param("id") }),
+	.patch(
+		"/:id",
+		defineHandler({
+			param: schema<{ id: string }>(),
+			json: schema<{ title?: string; body?: string }>(),
+		})((_, { param, json }) => ({ ...post, ...json, id: param.id })),
 	)
 	.delete("/:id", (c) => c.json({ ok: true }));
 `,
@@ -176,7 +186,7 @@ import type { app } from "./app";
 
 export const client = hc<typeof app>("http://localhost");
 `,
-		// Responses include the validators' 400, so calls check \`ok\` first.
+		// A failed call has a status, not a type, so calls check `ok` first.
 		calls: (i) => `import { client } from "../client";
 import type { Post } from "../shared";
 

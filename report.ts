@@ -29,13 +29,31 @@ type Machine = ReturnType<typeof machine>;
 const installed = async (name: string) =>
 	(await Bun.file(`${root}/node_modules/${name}/package.json`).json()).version as string;
 
+/**
+ * The version of a `bun --revision`, such as `1.4.5+a7733435c`. A stable
+ * release drops the commit. A canary keeps it, such as
+ * `1.5.0-canary.1+be938fd23`, since only the commit tells its builds apart.
+ */
+export const parseBunRevision = (revision: string) => {
+	const version = revision.trim();
+	return version.includes("-") ? version : version.replace(/\+.*$/, "");
+};
+
+/** The running Bun's version. `Bun.version` leaves out that it is a canary. */
+export const bunVersion = () => {
+	const { success, stdout } = Bun.spawnSync([process.execPath, "--revision"]);
+	if (!success) throw new Error("Could not read the version of Bun.");
+	return parseBunRevision(stdout.toString());
+};
+
 /** The installed version of each package the benchmarks compare. */
 export const versions = async () => ({
-	"better-rest": await installed("@rest-rpc/server"),
+	"better-rest": await installed("@better-rest/server"),
 	oRPC: await installed("@orpc/server"),
 	Hono: await installed("hono"),
 	"@hono/node-server": await installed("@hono/node-server"),
 	Elysia: await installed("elysia"),
+	"@elysia/node": await installed("@elysia/node"),
 	Fastify: await installed("fastify"),
 	TypeScript: await installed("typescript"),
 });
@@ -106,7 +124,7 @@ export const runtimeLabels = {
 /**
  * The HTTP results as a table: a row per server and runtime, sorted by the
  * mean of the cases, which comes first. The baseline row is named by runtime,
- * such as `node:http`. A server a runtime doesn't run, such as Elysia on Node,
+ * such as `node:http`. A server a runtime doesn't run, such as Fastify on Bun,
  * has no row. Cases are in the order they were measured.
  */
 export const httpTable = (
@@ -251,10 +269,10 @@ const updateReadme = async (name: string, content: string) => {
 
 // The packages of each framework in the versions table, the framework first.
 const packages: [string, string[]][] = [
-	["better-rest", ["@rest-rpc/server"]],
+	["better-rest", ["@better-rest/server"]],
 	["oRPC", ["@orpc/server"]],
-	["Hono", ["hono", "@hono/standard-validator", "@hono/node-server"]],
-	["Elysia", ["elysia", "@elysia/eden"]],
+	["Hono", ["hono", "@hono/node-server"]],
+	["Elysia", ["elysia", "@elysia/eden", "@elysia/node"]],
 	["Fastify", ["fastify", "@fastify/error"]],
 	["TypeScript", ["typescript"]],
 ];

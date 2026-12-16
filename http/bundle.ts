@@ -2,7 +2,7 @@
 // Bun, and writes its size, minified and gzipped, to results/bundle.json and
 // to README.md as a table. Run with Bun.
 import { gzipSync } from "node:zlib";
-import { type BundleResults, names, publish, versions } from "../report.ts";
+import { type BundleResults, bunVersion, names, publish, versions } from "../report.ts";
 
 const results: BundleResults["results"] = [];
 for (const framework of ["better-rest", "hono", "orpc", "elysia"]) {
@@ -22,7 +22,7 @@ for (const framework of ["better-rest", "hono", "orpc", "elysia"]) {
 
 await publish("bundle", {
 	updated: new Date().toISOString(),
-	bun: Bun.version,
+	bun: bunVersion(),
 	versions: await versions(),
 	results,
 });
