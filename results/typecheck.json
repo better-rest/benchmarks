@@ -1,12 +1,12 @@
 {
-	"updated": "2026-12-16T18:43:02.674Z",
+	"updated": "2026-12-17T02:11:08.433Z",
 	"machine": {
 		"cpu": "AMD Ryzen 7 5700X3D 8-Core Processor",
 		"cores": 16,
 		"os": "linux 7.3.8-1-cachyos"
 	},
 	"versions": {
-		"better-rest": "0.3.0",
+		"better-rest": "0.4.0",
 		"oRPC": "2.0.0-beta.55",
 		"Hono": "5.0.3",
 		"@hono/node-server": "2.1.13",
@@ -20,7 +20,7 @@
 			"framework": "better-rest",
 			"routes": 150,
 			"instantiationsPerRoute": 1214,
-			"checkSeconds": 0.119,
+			"checkSeconds": 0.118,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -28,7 +28,7 @@
 			"framework": "oRPC",
 			"routes": 150,
 			"instantiationsPerRoute": 251,
-			"checkSeconds": 0.044,
+			"checkSeconds": 0.04,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -36,7 +36,7 @@
 			"framework": "Hono",
 			"routes": 150,
 			"instantiationsPerRoute": 3129,
-			"checkSeconds": 0.271,
+			"checkSeconds": 0.268,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -44,7 +44,7 @@
 			"framework": "Elysia",
 			"routes": 150,
 			"instantiationsPerRoute": 1271,
-			"checkSeconds": 0.126,
+			"checkSeconds": 0.125,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -52,7 +52,7 @@
 			"framework": "better-rest",
 			"routes": 600,
 			"instantiationsPerRoute": 1197,
-			"checkSeconds": 0.458,
+			"checkSeconds": 0.452,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -60,7 +60,7 @@
 			"framework": "oRPC",
 			"routes": 600,
 			"instantiationsPerRoute": 242,
-			"checkSeconds": 0.153,
+			"checkSeconds": 0.155,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -68,7 +68,7 @@
 			"framework": "Hono",
 			"routes": 600,
 			"instantiationsPerRoute": 2388,
-			"checkSeconds": 1.029,
+			"checkSeconds": 1.023,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -76,7 +76,7 @@
 			"framework": "Elysia",
 			"routes": 600,
 			"instantiationsPerRoute": 1279,
-			"checkSeconds": 0.501,
+			"checkSeconds": 0.497,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -84,7 +84,7 @@
 			"framework": "better-rest",
 			"routes": 3000,
 			"instantiationsPerRoute": 1192,
-			"checkSeconds": 2.387,
+			"checkSeconds": 2.35,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -92,7 +92,7 @@
 			"framework": "oRPC",
 			"routes": 3000,
 			"instantiationsPerRoute": 240,
-			"checkSeconds": 0.797,
+			"checkSeconds": 0.805,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -100,7 +100,7 @@
 			"framework": "Hono",
 			"routes": 3000,
 			"instantiationsPerRoute": 2364,
-			"checkSeconds": 15.457,
+			"checkSeconds": 15.736,
 			"timedOut": false,
 			"errors": 0
 		},
@@ -108,7 +108,7 @@
 			"framework": "Elysia",
 			"routes": 3000,
 			"instantiationsPerRoute": 1415,
-			"checkSeconds": 2.878,
+			"checkSeconds": 2.91,
 			"timedOut": false,
 			"errors": 0
 		}
@@ -140,17 +140,17 @@
 				],
 				[
 					"600",
-					"0.46 s",
+					"0.45 s",
 					"0.15 s",
-					"1.03 s",
+					"1.02 s",
 					"0.50 s"
 				],
 				[
 					"3,000",
-					"2.39 s",
-					"0.80 s",
-					"15.46 s",
-					"2.88 s"
+					"2.35 s",
+					"0.81 s",
+					"15.74 s",
+					"2.91 s"
 				]
 			]
 		},
