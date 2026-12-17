@@ -5,8 +5,7 @@
     "": {
       "name": "better-rest-benchmarks",
       "dependencies": {
-        "@better-rest/core": "0.3.0",
-        "@better-rest/server": "0.3.0",
+        "@better-rest/server": "0.4.0",
         "@elysia/eden": "2.0.0-rc.2",
         "@elysia/node": "2.0.0-rc.2",
         "@fastify/error": "4.3.0",
@@ -28,9 +27,9 @@
     },
   },
   "packages": {
-    "@better-rest/core": ["@better-rest/core@0.3.0", "", {}, "sha512-6lkHgjER6BizHh/l+TlMjR2tGx9COcRNOVN3QtKRqdvhvDjyU+jpPlXeoXFTJfKj2zvRmzLmAwK29QqU+Q5IMg=="],
+    "@better-rest/core": ["@better-rest/core@0.4.0", "", {}, "sha512-Z2UrQBNcxJlNRZv1w019P/FQM2LHnr/kW6tiIYHauhLKt2S4WHW/RoY/sqDCxXH7RnlgCS4tJeYrEgOzcheJ/g=="],
 
-    "@better-rest/server": ["@better-rest/server@0.3.0", "", { "dependencies": { "@better-rest/core": "0.3.0" } }, "sha512-nPegsnHq8denjgSkNSKoaIImxjHZH4t0YvGBOJdWwQAUhbvisG81SH+dNOxBtOb3VeY2nrLZ3ovNhuX2MtHK1w=="],
+    "@better-rest/server": ["@better-rest/server@0.4.0", "", { "dependencies": { "@better-rest/core": "0.4.0" } }, "sha512-tVFVN/xSMQFpHklayeShJiIaaEDZJQ3VOAgrjoMyPd+mS3gTQz7xTLrO6fi7oaR0H13bdvtpbYZEu/IrAd283A=="],
 
     "@elysia/eden": ["@elysia/eden@2.0.0-rc.2", "", { "peerDependencies": { "elysia": ">= 2.0.0-rc.0" } }, "sha512-IJPW11XPsVBnioG9gBTHGsK8fiyq9e1oe39a97athqW9vOoVIGxlv7iFC0pHDxGxY+0Hq6VeTNHknc7gZAFF3A=="],
 

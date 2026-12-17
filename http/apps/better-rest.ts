@@ -1,5 +1,5 @@
 // The routes, served by bun/better-rest.ts and node/better-rest.ts.
-import { route, createClient } from "@better-rest/server";
+import { route } from "@better-rest/server";
 import { passthrough, type Post } from "../shared.ts";
 
 const posts = new Map<string, Post>();
