@@ -1,8 +1,8 @@
 {
-	"updated": "2026-12-17T02:11:08.482Z",
+	"updated": "2026-12-17T14:06:24.554Z",
 	"bun": "1.5.0-canary.1+9604beadf",
 	"versions": {
-		"better-rest": "0.4.0",
+		"better-rest": "0.5.0",
 		"oRPC": "2.0.0-beta.55",
 		"Hono": "5.0.3",
 		"@hono/node-server": "2.1.13",
@@ -14,8 +14,8 @@
 	"results": [
 		{
 			"framework": "better-rest",
-			"minifiedBytes": 22433,
-			"gzippedBytes": 8172
+			"minifiedBytes": 23200,
+			"gzippedBytes": 8478
 		},
 		{
 			"framework": "Hono",
@@ -49,8 +49,8 @@
 			"rows": [
 				[
 					"better-rest",
-					"22.4 kB",
-					"8.2 kB"
+					"23.2 kB",
+					"8.5 kB"
 				],
 				[
 					"Hono",
