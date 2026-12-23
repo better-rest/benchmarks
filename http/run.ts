@@ -4,7 +4,7 @@
 // Requires `bombardier` and `node` on PATH.
 //
 //   bun http/run.ts                             every case on every server
-//   bun http/run.ts error json                  chosen cases
+//   bun http/run.ts json real                   chosen cases
 //   bun http/run.ts --servers=better-rest,hono     chosen servers, on every runtime
 //   bun http/run.ts --servers=node/better-rest     a server on one runtime
 //   bun http/run.ts --servers=node              every server on one runtime
@@ -35,14 +35,25 @@ const runtimes = {
 	node: { command: "node", servers: ["baseline", "better-rest", "elysia", "hono", "orpc", "fastify"] },
 };
 type Runtime = keyof typeof runtimes;
-type Request = { method?: string; path: string; body?: string };
-type Case = { status?: "4xx"; request: Request };
+type Request = { method?: string; path: string; headers?: Record<string, string>; body?: string };
 
-const cases: Record<string, Case> = {
-	hello: { request: { path: "/" } },
-	"params + query": { request: { path: "/id/1?name=bun" } },
-	"json body": { request: { method: "POST", path: "/json", body: '{"hello":"world"}' } },
-	error: { status: "4xx", request: { path: "/posts/1" } },
+const json = { "content-type": "application/json" };
+const cases: Record<string, Request> = {
+	plaintext: { path: "/" },
+	"params + query": { path: "/id/1?name=bun" },
+	json: { method: "POST", path: "/json", headers: json, body: '{"hello":"world"}' },
+	"real world": {
+		method: "PUT",
+		path: "/orgs/acme/posts/42?version=3",
+		headers: { ...json, authorization: "Bearer token" },
+		body: JSON.stringify({
+			title: "Hello, World!",
+			content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. ".repeat(10),
+			published: true,
+			tags: ["http", "benchmark"],
+			author: { name: "Ada", email: "ada@example.com" },
+		}),
+	},
 };
 
 const args = process.argv.slice(2);
@@ -90,10 +101,11 @@ const startServer = async (runtime: Runtime, server: string) => {
 	return child;
 };
 
-const bombardier = (time: string, { method = "GET", path, body }: Request) => {
+const bombardier = (time: string, { method = "GET", path, headers = {}, body }: Request) => {
 	const { success, stdout, stderr } = Bun.spawnSync([
 		"bombardier", "-d", time, "-p", "r", "-o", "json", "-m", method,
-		...(body ? ["-H", "content-type: application/json", "-b", body] : []),
+		...Object.entries(headers).flatMap(([name, value]) => ["-H", `${name}: ${value}`]),
+		...(body ? ["-b", body] : []),
 		`${base}${path}`,
 	]);
 	if (!success) throw new Error(`bombardier failed: ${stderr.toString()}`);
@@ -108,23 +120,23 @@ for (const { runtime, server } of targets) {
 	const child = await startServer(runtime, server);
 	try {
 		if (check) {
-			for (const [caseName, { request }] of chosenCases) {
+			for (const [caseName, request] of chosenCases) {
 				const response = await fetch(`${base}${request.path}`, {
 					method: request.method ?? "GET",
-					headers: request.body ? { "content-type": "application/json" } : {},
+					headers: request.headers,
 					body: request.body,
 				});
 				console.log(`${name.padEnd(14)} ${caseName.padEnd(15)} ${response.status} ${response.headers.get("content-type")} ${await response.text()}`);
 			}
 			continue;
 		}
-		for (const [, { request }] of chosenCases) bombardier(warmup, request);
-		for (const [caseName, { status = "2xx", request }] of chosenCases) {
+		for (const [, request] of chosenCases) bombardier(warmup, request);
+		for (const [caseName, request] of chosenCases) {
 			const result = bombardier(duration, request);
-			const expected = result[`req${status}`];
+			const expected = result.req2xx;
 			const total = ["1xx", "2xx", "3xx", "4xx", "5xx"].reduce((sum, bucket) => sum + result[`req${bucket}`], result.others);
 			if (expected === 0 || expected !== total)
-				throw new Error(`${name} / ${caseName}: ${total - expected} of ${total} responses are not ${status}`);
+				throw new Error(`${name} / ${caseName}: ${total - expected} of ${total} responses are not 2xx`);
 			const rps = Math.round(result.rps.mean);
 			(results[caseName] ??= {})[server] = rps;
 			console.log(`${name} / ${caseName}: ${rps.toLocaleString("en-US")} req/s`);

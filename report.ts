@@ -273,7 +273,8 @@ const packages: [string, string[]][] = [
 	["oRPC", ["@orpc/server"]],
 	["Hono", ["hono", "@hono/node-server"]],
 	["Elysia", ["elysia", "@elysia/eden", "@elysia/node"]],
-	["Fastify", ["fastify", "@fastify/error"]],
+	["Fastify", ["fastify"]],
+	["ArkType", ["arktype"]],
 	["TypeScript", ["typescript"]],
 ];
 

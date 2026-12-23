@@ -1,57 +1,41 @@
 // Node's own HTTP server doing each case's reading and writing, with no
 // framework and no validation: the floor for the frameworks' overhead. It
 // avoids Node's slower paths, `new URL()` and async iteration of the body.
-import { createServer, type ServerResponse } from "node:http";
-import { type Post, port } from "../shared.ts";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import type { PostBody } from "../schemas.ts";
+import { findUser, port, savePost } from "../shared.ts";
 
-const posts = new Map<string, Post>();
-
-// Thrown and caught as in the frameworks, so the error case isn't just another
-// JSON response.
-class PostNotFound extends Error {
-	status = 404;
-	code = "POST_NOT_FOUND";
-}
-
-const json = (response: ServerResponse, value: unknown, status = 200) => {
-	const body = JSON.stringify(value);
+const send = (response: ServerResponse, type: string, body: string, status = 200) => {
 	response
-		.writeHead(status, {
-			"content-type": "application/json",
-			"content-length": Buffer.byteLength(body),
-		})
+		.writeHead(status, { "content-type": type, "content-length": Buffer.byteLength(body) })
 		.end(body);
 };
+const json = (response: ServerResponse, value: unknown, status?: number) =>
+	send(response, "application/json", JSON.stringify(value), status);
 
-createServer((request, response) => {
-	const url = request.url ?? "/";
-	const queryStart = url.indexOf("?");
-	const path = queryStart === -1 ? url : url.slice(0, queryStart);
-	const [, first, id] = path.split("/");
-	if (request.method === "GET" && path === "/") return json(response, { message: "Hello, World!" });
-	if (request.method === "GET" && first === "id" && id) {
-		const query = new URLSearchParams(queryStart === -1 ? "" : url.slice(queryStart + 1));
-		const body = `${id} ${query.get("name")}`;
-		response
-			.writeHead(200, { "content-type": "text/plain", "content-length": Buffer.byteLength(body) })
-			.end(body);
-		return;
-	}
-	if (request.method === "POST" && path === "/json") {
+const readJson = (request: IncomingMessage) =>
+	new Promise<unknown>((resolve) => {
 		const chunks: Buffer[] = [];
 		request.on("data", (chunk: Buffer) => chunks.push(chunk));
-		request.on("end", () => json(response, JSON.parse(Buffer.concat(chunks).toString())));
-		return;
+		request.on("end", () => resolve(JSON.parse(Buffer.concat(chunks).toString())));
+	});
+
+createServer(async (request, response) => {
+	const { method, url = "/" } = request;
+	const [path = "/", search] = url.split("?");
+	const [, first, id = "", , postId] = path.split("/");
+	if (method === "GET" && path === "/") return send(response, "text/plain", "Hello, World!");
+	if (method === "GET" && first === "id") {
+		response.setHeader("x-powered-by", "benchmark");
+		return send(response, "text/plain", `${id} ${new URLSearchParams(search).get("name")}`);
 	}
-	if (request.method === "GET" && first === "posts" && id) {
-		try {
-			const post = posts.get(id);
-			if (!post) throw new PostNotFound();
-			return json(response, post);
-		} catch (error) {
-			if (error instanceof PostNotFound) return json(response, { code: error.code }, error.status);
-			return json(response, { code: "INTERNAL_SERVER_ERROR" }, 500);
-		}
+	if (method === "POST" && path === "/json") return json(response, await readJson(request));
+	if (method === "PUT" && first === "orgs") {
+		const user = await findUser(request.headers.authorization);
+		if (!user) return json(response, { code: "UNAUTHORIZED" }, 401);
+		const version = Number(new URLSearchParams(search).get("version"));
+		const body = (await readJson(request)) as typeof PostBody.infer;
+		return json(response, await savePost(user, { orgId: id, postId: Number(postId) }, { version }, body));
 	}
 	response.writeHead(404).end("Not Found");
 }).listen(port);

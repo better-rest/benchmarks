@@ -1,40 +1,48 @@
 // The router, served with the OpenAPI (REST) handler by bun/orpc.ts and
 // node/orpc.ts, since the cases are REST requests.
 import "@orpc/openapi/extensions/route";
-import { COMMON_ERROR_STATUSES } from "@orpc/client";
-import { os } from "@orpc/server";
-import { passthrough, type Post } from "../shared.ts";
+import { os, type } from "@orpc/server";
+import { type as object } from "arktype";
+import { PostBody, PostParams, PostQuery } from "../schemas.ts";
+import { extraPaths, findUser, savePost } from "../shared.ts";
 
-const posts = new Map<string, Post>();
+// The OpenAPI handler JSON-encodes strings, and sends a Blob as is.
+const text = (value: string) => new Blob([value], { type: "text/plain" });
 
 export const router = {
-	hello: os
-		.route({ method: "GET", path: "/" })
-		.handler(() => ({ message: "Hello, World!" })),
+	plaintext: os.route({ method: "GET", path: "/" }).handler(() => text("Hello, World!")),
 	query: os
-		.route({ method: "GET", path: "/id/{id}" })
-		.input(passthrough<{ id: string; name: string }>())
-		// The OpenAPI handler JSON-encodes strings, even with a text/plain
-		// header, and sends a Blob as is, as a file.
-		.handler(({ input }) => new Blob([`${input.id} ${input.name}`], { type: "text/plain" })),
-	echo: os
+		.route({ method: "GET", path: "/id/{id}", outputStructure: "detailed" })
+		.input(type<{ id: string; name: string }>())
+		.handler(({ input }) => ({
+			headers: { "x-powered-by": "benchmark" },
+			body: text(`${input.id} ${input.name}`),
+		})),
+	json: os
 		.route({ method: "POST", path: "/json" })
-		.input(passthrough<unknown>())
+		.input(type<unknown>())
 		.handler(({ input }) => input),
-	posts: {
-		get: os
-			.route({ method: "GET", path: "/posts/{id}" })
-			.errors({ POST_NOT_FOUND: {} })
-			.input(passthrough<{ id: string }>())
-			.handler(({ input, errors }) => {
-				const post = posts.get(input.id);
-				if (!post) throw errors.POST_NOT_FOUND();
-				return post;
-			}),
-	},
-};
-
-// Error statuses are mapped by code on the handler.
-export const handlerOptions = {
-	errorStatuses: { ...COMMON_ERROR_STATUSES, POST_NOT_FOUND: 404 },
+	updatePost: os
+		.$context<{ authorization: string | null | undefined }>()
+		.route({ method: "PUT", path: "/orgs/{orgId}/posts/{postId}", inputStructure: "detailed" })
+		.errors({ UNAUTHORIZED: {} })
+		.use(async ({ context, errors, next }) => {
+			const user = await findUser(context.authorization);
+			if (!user) throw errors.UNAUTHORIZED();
+			return next({ context: { user } });
+		})
+		.input(object({ params: PostParams, query: PostQuery, body: PostBody }))
+		.handler(({ context, input }) => savePost(context.user, input.params, input.query, input.body)),
+	extra: Object.fromEntries(
+		extraPaths.map((extraPath) => {
+			const path = extraPath.replace(/:(\w+)/g, "{$1}") as `/${string}`;
+			return [
+				path,
+				{
+					get: os.route({ method: "GET", path }).handler(({ input }) => input),
+					put: os.route({ method: "PUT", path }).handler(({ input }) => input),
+				},
+			];
+		}),
+	),
 };

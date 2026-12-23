@@ -1,29 +1,44 @@
 // The routes, served by bun/better-rest.ts and node/better-rest.ts.
-import { route } from "@better-rest/server";
-import { passthrough, type Post } from "../shared.ts";
-
-const posts = new Map<string, Post>();
+import { route, type } from "@better-rest/server";
+import { PostBody, PostParams, PostQuery } from "../schemas.ts";
+import { extraPaths, findUser, savePost } from "../shared.ts";
 
 export const router = {
-	hello: route.get("/").handler(() => ({ message: "Hello, World!" })),
+	plaintext: route
+		.get("/")
+		.handler(({ respond }) => respond("Hello, World!", { headers: { "content-type": "text/plain" } })),
 	query: route
 		.get("/id/:id")
-		.query(passthrough<{ name: string }>())
+		.query(type<{ name: string }>())
 		.handler(({ params, query, respond }) =>
-			respond(`${params.id} ${query.name}`, { headers: { "content-type": "text/plain" } }),
-		),
-	echo: route
-		.post("/json")
-		.body(passthrough<unknown>())
-		.handler(({ body }) => body),
-	posts: {
-		get: route
-			.get("/posts/:id")
-			.error("POST_NOT_FOUND", { status: 404 })
-			.handler(({ params, errors }) => {
-				const post = posts.get(params.id);
-				if (!post) throw errors.POST_NOT_FOUND();
-				return post;
+			respond(`${params.id} ${query.name}`, {
+				headers: { "content-type": "text/plain", "x-powered-by": "benchmark" },
 			}),
-	},
+		),
+	json: route
+		.post("/json")
+		.body(type<unknown>())
+		.handler(({ body }) => body),
+	updatePost: route
+		.put("/orgs/:orgId/posts/:postId")
+		.params(PostParams)
+		.query(PostQuery)
+		.headers(type<{ authorization?: string }>())
+		.body(PostBody)
+		.error("UNAUTHORIZED", { status: 401 })
+		.use(async ({ headers, errors, next }) => {
+			const user = await findUser(headers.authorization);
+			if (!user) throw errors.UNAUTHORIZED();
+			return next({ context: { user } });
+		})
+		.handler(({ context, params, query, body }) => savePost(context.user, params, query, body)),
+	extra: Object.fromEntries(
+		extraPaths.map((path) => [
+			path,
+			{
+				get: route.get(path).handler(({ params }) => params),
+				put: route.put(path).handler(({ params }) => params),
+			},
+		]),
+	),
 };

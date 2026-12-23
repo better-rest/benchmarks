@@ -1,33 +1,37 @@
 // Bun's own routes doing each case's reading and writing, with no framework
 // and no validation: the floor for the frameworks' overhead.
-import { type Post, port } from "../shared.ts";
+import type { PostBody } from "../schemas.ts";
+import { extraPaths, findUser, port, savePost } from "../shared.ts";
 
-const posts = new Map<string, Post>();
+const query = ({ url }: Request) => new URLSearchParams(url.slice(url.indexOf("?") + 1));
 
-// Thrown and caught as in the frameworks, so the error case isn't just another
-// JSON response.
-class PostNotFound extends Error {
-	status = 404;
-	code = "POST_NOT_FOUND";
-}
+const extra = ({ params }: Bun.BunRequest) => Response.json(params);
 
 Bun.serve({
 	port,
 	fetch: () => new Response("Not Found", { status: 404 }),
 	routes: {
-		"/": () => Response.json({ message: "Hello, World!" }),
+		...Object.fromEntries(extraPaths.map((path) => [path, { GET: extra, PUT: extra }])),
+		"/": () => new Response("Hello, World!"),
 		"/id/:id": (request: Bun.BunRequest<"/id/:id">) =>
-			new Response(`${request.params.id} ${new URL(request.url).searchParams.get("name")}`),
+			new Response(`${request.params.id} ${query(request).get("name")}`, {
+				headers: { "x-powered-by": "benchmark" },
+			}),
 		"/json": { POST: async (request: Request) => Response.json(await request.json()) },
-		"/posts/:id": (request: Bun.BunRequest<"/posts/:id">) => {
-			const post = posts.get(request.params.id);
-			if (!post) throw new PostNotFound();
-			return Response.json(post);
+		"/orgs/:orgId/posts/:postId": {
+			PUT: async (request: Bun.BunRequest<"/orgs/:orgId/posts/:postId">) => {
+				const user = await findUser(request.headers.get("authorization"));
+				if (!user) return Response.json({ code: "UNAUTHORIZED" }, { status: 401 });
+				const { orgId, postId } = request.params;
+				return Response.json(
+					await savePost(
+						user,
+						{ orgId, postId: Number(postId) },
+						{ version: Number(query(request).get("version")) },
+						(await request.json()) as typeof PostBody.infer,
+					),
+				);
+			},
 		},
-	},
-	error: (error) => {
-		if (error instanceof PostNotFound)
-			return Response.json({ code: error.code }, { status: error.status });
-		return new Response("Internal Server Error", { status: 500 });
 	},
 });

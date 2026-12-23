@@ -68,7 +68,7 @@ once, warms up on each case for 2 seconds, and is then loaded with each case
 in order by [bombardier](https://github.com/codesenberg/bombardier) for 10
 seconds (set `BENCH_DURATION`). Requires `bombardier` and `node` on `PATH`.
 
-- Arguments filter the cases: `bun run bench:http error json`.
+- Arguments filter the cases: `bun run bench:http json real`.
 - `--servers=` chooses servers by file name: `better-rest` on both runtimes,
   `node/better-rest` on one, and `node` every server on a runtime.
 - `--check` sends each request once and prints the response.
@@ -76,28 +76,17 @@ seconds (set `BENCH_DURATION`). Requires `bombardier` and `node` on `PATH`.
 
 | Case | Request |
 | --- | --- |
-| `hello` | `GET /`, a JSON object |
-| `params + query` | `GET /id/1?name=bun`, a path param and a validated query, answered as plain text |
-| `json body` | `POST /json`, echoes a validated JSON body |
-| `error` | `GET /posts/1`, a thrown 404 error |
+| `plaintext` | `GET /` |
+| `params + query` | `GET /id/1?name=bun`, plain text with a response header |
+| `json` | `POST /json`, echoes a JSON body |
+| `real world` | `PUT /orgs/acme/posts/42?version=3`, with auth middleware, validated params, query and body, and an async handler |
 
-Every framework serves every case in its own style:
+`real world` uses the validation each framework recommends: ArkType for
+better-rest, oRPC and Hono, `t` for Elysia and JSON Schema for Fastify. The
+other cases don't validate.
 
-- **Routing.** On Bun, better-rest and the baseline are matched by Bun's own
-  router; oRPC, Hono and Elysia match routes themselves. On Node, every
-  framework matches routes itself.
-- **Validation.** Every input a case reads goes through a schema. The schema
-  is a Standard Schema that accepts any value, so the numbers measure each
-  framework's validation plumbing rather than a schema library. Fastify runs
-  it through its validator compiler, and Hono through `defineHandler()`, new in
-  Hono 5 and marked experimental.
-- **Errors.** Every framework throws its own error: better-rest and oRPC their
-  typed errors, Hono an `HTTPException`, Elysia `status(404, ...)` and
-  Fastify an `@fastify/error` error. The baselines throw and catch an `Error`
-  subclass.
-- **oRPC** is served with its OpenAPI (REST) handler. It JSON-encodes a
-  returned string, even with a `text/plain` header, so it answers plain text
-  with a `Blob`, which it sends as a file.
+Every server also registers 50 routes that are never requested, except the
+`node:http` baseline, which has no router.
 
 <!-- results:http -->
 
@@ -161,7 +150,8 @@ Instantiations per route:
 ## Bundle Size
 
 `http/bundle.ts` bundles each framework's Bun HTTP benchmark server with
-`Bun.build`, minified for Bun.
+`Bun.build`, minified for Bun. Elysia is built with
+its AOT plugin. Sizes exclude the validation library.
 
 <!-- results:bundle -->
 
