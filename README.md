@@ -85,6 +85,9 @@ seconds (set `BENCH_DURATION`). Requires `bombardier` and `node` on `PATH`.
 better-rest, oRPC and Hono, `t` for Elysia and JSON Schema for Fastify. The
 other cases don't validate.
 
+oRPC JSON-encodes strings whatever their content type, so it answers plain text
+with a `Blob`.
+
 Every server also registers 50 routes that are never requested, except the
 `node:http` baseline, which has no router.
 

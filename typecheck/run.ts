@@ -85,34 +85,34 @@ export const wrong: number = (await client.posts${i}.get({ params: { id: "1" } }
 `,
 	},
 	orpc: {
-		resource: (i) => `import { os } from "@orpc/server";
+		resource: (i) => `import { openapi } from "@orpc/openapi";
+import { os } from "@orpc/server";
 import { post, schema } from "../shared";
 
 export const posts${i} = {
 	list: os
-		.route({ method: "GET", path: "/posts${i}" })
+		.meta(openapi({ method: "GET", path: "/posts${i}" }))
 		.input(schema<{ limit?: string }>())
 		.handler(() => [post]),
 	get: os
-		.route({ method: "GET", path: "/posts${i}/{id}" })
+		.meta(openapi({ method: "GET", path: "/posts${i}/{id}" }))
 		.input(schema<{ id: string }>())
 		.handler(({ input }) => ({ ...post, id: input.id })),
 	create: os
-		.route({ method: "POST", path: "/posts${i}" })
+		.meta(openapi({ method: "POST", path: "/posts${i}" }))
 		.input(schema<{ title: string; body: string }>())
 		.handler(({ input }) => ({ id: "1", ...input })),
 	update: os
-		.route({ method: "PATCH", path: "/posts${i}/{id}" })
+		.meta(openapi({ method: "PATCH", path: "/posts${i}/{id}" }))
 		.input(schema<{ id: string; title?: string; body?: string }>())
 		.handler(({ input }) => ({ ...post, ...input })),
 	remove: os
-		.route({ method: "DELETE", path: "/posts${i}/{id}" })
+		.meta(openapi({ method: "DELETE", path: "/posts${i}/{id}" }))
 		.input(schema<{ id: string }>())
 		.handler(() => ({ ok: true })),
 };
 `,
-		app: (names) => `import "@orpc/openapi/extensions/route";
-${names.map((name) => `import { ${name} } from "./resources/${name}";`).join("\n")}
+		app: (names) => `${names.map((name) => `import { ${name} } from "./resources/${name}";`).join("\n")}
 
 export const app = { ${names.join(", ")} };
 `,
