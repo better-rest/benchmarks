@@ -43,12 +43,13 @@ frameworks, or with `--check`, prints its tables and writes nothing.
 
 | Framework | Version |
 | --- | --- |
-| better-rest | 0.5.0 |
+| better-rest | 0.7.0 |
 | oRPC | 2.0.0-beta.55 |
-| Hono | 5.0.3 (`@hono/node-server` 2.1.13) |
+| Hono | 5.0.5 (`@hono/node-server` 2.1.13) |
 | Elysia | 2.0.0-rc.9 (`@elysia/eden` 2.0.0-rc.2, `@elysia/node` 2.0.0-rc.2) |
-| Fastify | 5.12.10 (`@fastify/error` 4.3.0) |
-| TypeScript | 7.0.2 |
+| Fastify | 5.12.10 |
+| ArkType | 3.0.11 |
+| TypeScript | 7.1.2 |
 
 <!-- /results:versions -->
 
@@ -93,21 +94,21 @@ Every server also registers 50 routes that are never requested, except the
 
 <!-- results:http -->
 
-Requests per second, Bun 1.5.0-canary.1+9604beadf and Node 26.15.0, 10s per case, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.8-1-cachyos.
+Requests per second, Bun 1.5.1-canary.1+17e422faa and Node 26.15.0, 10s per case, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.9-1-cachyos.
 
-| Framework | Runtime | Average | `hello` | `params + query` | `json body` | `error` |
+| Framework | Runtime | Average | `plaintext` | `params + query` | `json` | `real world` |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Bun | Bun | 138,500 | 156,296 | 143,220 | 121,386 | 133,096 |
-| Elysia | Bun | 130,342 | 148,636 | 138,423 | 113,287 | 121,021 |
-| better-rest | Bun | 129,364 | 150,751 | 135,874 | 115,194 | 115,638 |
-| Hono | Bun | 111,939 | 141,543 | 120,789 | 89,203 | 96,221 |
-| node:http | Node | 82,219 | 96,949 | 95,852 | 70,163 | 65,912 |
-| better-rest | Node | 70,047 | 89,039 | 80,249 | 56,255 | 54,646 |
-| Fastify | Node | 68,592 | 88,086 | 85,967 | 53,358 | 46,957 |
-| Elysia | Node | 63,749 | 81,300 | 72,107 | 51,510 | 50,077 |
-| oRPC | Bun | 51,514 | 67,150 | 50,024 | 51,189 | 37,693 |
-| Hono | Node | 49,367 | 85,945 | 51,515 | 42,917 | 17,091 |
-| oRPC | Node | 33,633 | 54,413 | 19,662 | 33,756 | 26,701 |
+| Bun | Bun | 132,428 | 170,769 | 140,046 | 126,839 | 92,059 |
+| Elysia | Bun | 124,599 | 162,754 | 141,352 | 118,200 | 76,089 |
+| better-rest | Bun | 119,820 | 156,723 | 139,548 | 117,518 | 65,492 |
+| Hono | Bun | 112,188 | 156,451 | 133,785 | 104,687 | 53,830 |
+| node:http | Node | 78,341 | 103,441 | 92,570 | 68,727 | 48,624 |
+| Fastify | Node | 71,233 | 94,923 | 89,835 | 59,036 | 41,136 |
+| better-rest | Node | 67,982 | 91,649 | 84,534 | 59,056 | 36,689 |
+| Elysia | Node | 62,174 | 90,836 | 74,783 | 53,359 | 29,716 |
+| Hono | Node | 58,214 | 91,944 | 66,350 | 49,549 | 25,013 |
+| oRPC | Bun | 46,269 | 58,584 | 46,289 | 49,560 | 30,644 |
+| oRPC | Node | 24,359 | 22,718 | 19,898 | 33,229 | 21,590 |
 
 <!-- /results:http -->
 
@@ -132,21 +133,21 @@ Elysia app exceeds TypeScript's instantiation depth from about 120 resources.
 
 <!-- results:typecheck -->
 
-Check time, TypeScript 7.0.2, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.8-1-cachyos:
+Check time, TypeScript 7.1.2, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.9-1-cachyos:
 
 | Routes | better-rest | oRPC | Hono | Elysia |
 | --- | ---: | ---: | ---: | ---: |
-| 150 | 0.13 s | 0.04 s | 0.27 s | 0.13 s |
-| 600 | 0.45 s | 0.15 s | 1.02 s | 0.50 s |
-| 3,000 | 2.33 s | 0.84 s | 15.56 s | 2.93 s |
+| 150 | 0.09 s | 0.03 s | 0.17 s | 0.10 s |
+| 600 | 0.33 s | 0.11 s | 0.67 s | 0.37 s |
+| 3,000 | 1.67 s | 0.53 s | 10.75 s | 2.04 s |
 
 Instantiations per route:
 
 | Routes | better-rest | oRPC | Hono | Elysia |
 | --- | ---: | ---: | ---: | ---: |
-| 150 | 1,211 | 251 | 3,129 | 1,271 |
-| 600 | 1,194 | 242 | 2,388 | 1,279 |
-| 3,000 | 1,190 | 240 | 2,364 | 1,415 |
+| 150 | 1,240 | 250 | 3,180 | 1,272 |
+| 600 | 1,222 | 241 | 2,439 | 1,279 |
+| 3,000 | 1,218 | 238 | 2,415 | 1,415 |
 
 <!-- /results:typecheck -->
 
@@ -158,13 +159,13 @@ its AOT plugin. Sizes exclude the validation library.
 
 <!-- results:bundle -->
 
-Bun 1.5.0-canary.1+9604beadf:
+Bun 1.5.1-canary.1+17e422faa:
 
 | Framework | Minified | Gzipped |
 | --- | ---: | ---: |
-| better-rest | 23.2 kB | 8.5 kB |
-| Hono | 24.7 kB | 9.8 kB |
-| oRPC | 51.7 kB | 16.7 kB |
-| Elysia | 156.3 kB | 58.9 kB |
+| better-rest | 24.5 kB | 9.0 kB |
+| Hono | 25.5 kB | 10.1 kB |
+| oRPC | 51.8 kB | 17.1 kB |
+| Elysia | 159.8 kB | 57.5 kB |
 
 <!-- /results:bundle -->

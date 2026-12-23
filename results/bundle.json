@@ -1,41 +1,41 @@
 {
-	"updated": "2026-12-17T14:06:24.554Z",
-	"bun": "1.5.0-canary.1+9604beadf",
+	"updated": "2026-12-23T15:59:01.409Z",
+	"bun": "1.5.1-canary.1+17e422faa",
 	"versions": {
-		"better-rest": "0.5.0",
+		"better-rest": "0.7.0",
 		"oRPC": "2.0.0-beta.55",
-		"Hono": "5.0.3",
+		"Hono": "5.0.5",
 		"@hono/node-server": "2.1.13",
 		"Elysia": "2.0.0-rc.9",
 		"@elysia/node": "2.0.0-rc.2",
 		"Fastify": "5.12.10",
-		"TypeScript": "7.0.2"
+		"TypeScript": "7.1.2"
 	},
 	"results": [
 		{
 			"framework": "better-rest",
-			"minifiedBytes": 23200,
-			"gzippedBytes": 8478
+			"minifiedBytes": 24532,
+			"gzippedBytes": 9006
 		},
 		{
 			"framework": "Hono",
-			"minifiedBytes": 24713,
-			"gzippedBytes": 9774
+			"minifiedBytes": 25533,
+			"gzippedBytes": 10137
 		},
 		{
 			"framework": "oRPC",
-			"minifiedBytes": 51659,
-			"gzippedBytes": 16671
+			"minifiedBytes": 51818,
+			"gzippedBytes": 17084
 		},
 		{
 			"framework": "Elysia",
-			"minifiedBytes": 156280,
-			"gzippedBytes": 58880
+			"minifiedBytes": 159837,
+			"gzippedBytes": 57479
 		}
 	],
 	"tables": [
 		{
-			"caption": "Bun 1.5.0-canary.1+9604beadf:",
+			"caption": "Bun 1.5.1-canary.1+17e422faa:",
 			"headers": [
 				"Framework",
 				"Minified",
@@ -49,23 +49,23 @@
 			"rows": [
 				[
 					"better-rest",
-					"23.2 kB",
-					"8.5 kB"
+					"24.5 kB",
+					"9.0 kB"
 				],
 				[
 					"Hono",
-					"24.7 kB",
-					"9.8 kB"
+					"25.5 kB",
+					"10.1 kB"
 				],
 				[
 					"oRPC",
-					"51.7 kB",
-					"16.7 kB"
+					"51.8 kB",
+					"17.1 kB"
 				],
 				[
 					"Elysia",
-					"156.3 kB",
-					"58.9 kB"
+					"159.8 kB",
+					"57.5 kB"
 				]
 			]
 		}
