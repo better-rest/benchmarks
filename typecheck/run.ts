@@ -166,8 +166,8 @@ export const posts${i} = new Hono()
 	)
 	.delete("/:id", (c) => c.json({ ok: true }));
 `,
-		// Modules of ten resources, since one chain of every resource exceeds
-		// TypeScript's instantiation depth.
+		// Modules of ten resources, since one chain of every resource is slower
+		// to check.
 		app: (names) => `import { Hono } from "hono";
 ${names.map((name) => `import { ${name} } from "./resources/${name}";`).join("\n")}
 
@@ -229,7 +229,8 @@ export const posts${i} = new Elysia({ prefix: "/posts${i}" })
 	}))
 	.delete("/:id", () => ({ ok: true }));
 `,
-		// Modules of ten resources, as for Hono.
+		// Modules of ten resources, since one chain of every resource exceeds
+		// TypeScript's instantiation depth.
 		app: (names) => `import { Elysia } from "elysia";
 ${names.map((name) => `import { ${name} } from "./resources/${name}";`).join("\n")}
 

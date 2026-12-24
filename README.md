@@ -129,7 +129,7 @@ Each project has lines that must be type errors, so inference falling back to
 
 Hono and Elysia apps chain their routes, so their resources are grouped into
 modules of ten, as a large app would be. Chaining every resource on one
-Elysia app exceeds TypeScript's instantiation depth from about 120 resources.
+Elysia app exceeds TypeScript's instantiation depth from about 90 resources (450 routes).
 
 <!-- results:typecheck -->
 
