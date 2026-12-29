@@ -43,10 +43,10 @@ frameworks, or with `--check`, prints its tables and writes nothing.
 
 | Framework | Version |
 | --- | --- |
-| better-rest | 0.7.0 |
+| better-rest | 0.8.0 |
 | oRPC | 2.0.0-beta.55 |
-| Hono | 5.0.5 (`@hono/node-server` 2.1.13) |
-| Elysia | 2.0.0-rc.9 (`@elysia/eden` 2.0.0-rc.2, `@elysia/node` 2.0.0-rc.2) |
+| Hono | 5.0.6 (`@hono/node-server` 2.1.13) |
+| Elysia | 2.0.0-rc.13 (`@elysia/eden` 2.0.0-rc.2, `@elysia/node` 2.0.0-rc.2) |
 | Fastify | 5.12.10 |
 | ArkType | 3.0.11 |
 | TypeScript | 7.1.2 |
@@ -98,17 +98,17 @@ Requests per second, Bun 1.5.1-canary.1+17e422faa and Node 26.15.0, 10s per case
 
 | Framework | Runtime | Average | `plaintext` | `params + query` | `json` | `real world` |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Bun | Bun | 132,428 | 170,769 | 140,046 | 126,839 | 92,059 |
-| Elysia | Bun | 124,599 | 162,754 | 141,352 | 118,200 | 76,089 |
-| better-rest | Bun | 119,820 | 156,723 | 139,548 | 117,518 | 65,492 |
-| Hono | Bun | 112,188 | 156,451 | 133,785 | 104,687 | 53,830 |
-| node:http | Node | 78,341 | 103,441 | 92,570 | 68,727 | 48,624 |
-| Fastify | Node | 71,233 | 94,923 | 89,835 | 59,036 | 41,136 |
-| better-rest | Node | 67,982 | 91,649 | 84,534 | 59,056 | 36,689 |
-| Elysia | Node | 62,174 | 90,836 | 74,783 | 53,359 | 29,716 |
-| Hono | Node | 58,214 | 91,944 | 66,350 | 49,549 | 25,013 |
-| oRPC | Bun | 46,269 | 58,584 | 46,289 | 49,560 | 30,644 |
-| oRPC | Node | 24,359 | 22,718 | 19,898 | 33,229 | 21,590 |
+| Bun | Bun | 133,106 | 168,768 | 137,711 | 129,312 | 96,634 |
+| Elysia | Bun | 127,516 | 168,747 | 137,617 | 124,873 | 78,828 |
+| better-rest | Bun | 115,974 | 153,624 | 132,643 | 112,934 | 64,695 |
+| Hono | Bun | 112,561 | 157,602 | 130,888 | 107,153 | 54,600 |
+| node:http | Node | 77,451 | 101,868 | 92,347 | 65,912 | 49,675 |
+| Fastify | Node | 70,960 | 95,719 | 90,675 | 58,866 | 38,580 |
+| better-rest | Node | 70,175 | 97,777 | 88,370 | 56,412 | 38,139 |
+| Elysia | Node | 64,368 | 92,935 | 78,097 | 56,469 | 29,970 |
+| Hono | Node | 56,906 | 90,029 | 64,765 | 48,482 | 24,349 |
+| oRPC | Bun | 45,905 | 58,969 | 45,359 | 49,580 | 29,711 |
+| oRPC | Node | 23,887 | 22,336 | 19,604 | 32,338 | 21,269 |
 
 <!-- /results:http -->
 
@@ -137,17 +137,17 @@ Check time, TypeScript 7.1.2, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3
 
 | Routes | better-rest | oRPC | Hono | Elysia |
 | --- | ---: | ---: | ---: | ---: |
-| 150 | 0.09 s | 0.03 s | 0.17 s | 0.10 s |
-| 600 | 0.33 s | 0.11 s | 0.67 s | 0.37 s |
-| 3,000 | 1.67 s | 0.53 s | 10.75 s | 2.04 s |
+| 150 | 0.09 s | 0.03 s | 0.18 s | 0.09 s |
+| 600 | 0.33 s | 0.11 s | 0.70 s | 0.36 s |
+| 3,000 | 1.68 s | 0.53 s | 11.07 s | 2.05 s |
 
 Instantiations per route:
 
 | Routes | better-rest | oRPC | Hono | Elysia |
 | --- | ---: | ---: | ---: | ---: |
-| 150 | 1,240 | 250 | 3,180 | 1,272 |
-| 600 | 1,222 | 241 | 2,439 | 1,279 |
-| 3,000 | 1,218 | 238 | 2,415 | 1,415 |
+| 150 | 1,275 | 250 | 3,131 | 1,271 |
+| 600 | 1,257 | 241 | 2,495 | 1,279 |
+| 3,000 | 1,251 | 238 | 2,512 | 1,415 |
 
 <!-- /results:typecheck -->
 
@@ -163,9 +163,9 @@ Bun 1.5.1-canary.1+17e422faa:
 
 | Framework | Minified | Gzipped |
 | --- | ---: | ---: |
-| better-rest | 24.5 kB | 9.0 kB |
+| better-rest | 23.3 kB | 8.6 kB |
 | Hono | 25.5 kB | 10.1 kB |
 | oRPC | 51.8 kB | 17.1 kB |
-| Elysia | 159.8 kB | 57.5 kB |
+| Elysia | 163.9 kB | 60.4 kB |
 
 <!-- /results:bundle -->

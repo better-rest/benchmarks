@@ -1,12 +1,12 @@
 {
-	"updated": "2026-12-23T15:59:01.409Z",
+	"updated": "2026-12-29T00:25:25.390Z",
 	"bun": "1.5.1-canary.1+17e422faa",
 	"versions": {
-		"better-rest": "0.7.0",
+		"better-rest": "0.8.0",
 		"oRPC": "2.0.0-beta.55",
-		"Hono": "5.0.5",
+		"Hono": "5.0.6",
 		"@hono/node-server": "2.1.13",
-		"Elysia": "2.0.0-rc.9",
+		"Elysia": "2.0.0-rc.13",
 		"@elysia/node": "2.0.0-rc.2",
 		"Fastify": "5.12.10",
 		"TypeScript": "7.1.2"
@@ -14,13 +14,13 @@
 	"results": [
 		{
 			"framework": "better-rest",
-			"minifiedBytes": 24532,
-			"gzippedBytes": 9006
+			"minifiedBytes": 23326,
+			"gzippedBytes": 8635
 		},
 		{
 			"framework": "Hono",
 			"minifiedBytes": 25533,
-			"gzippedBytes": 10137
+			"gzippedBytes": 10142
 		},
 		{
 			"framework": "oRPC",
@@ -29,8 +29,8 @@
 		},
 		{
 			"framework": "Elysia",
-			"minifiedBytes": 159837,
-			"gzippedBytes": 57479
+			"minifiedBytes": 163939,
+			"gzippedBytes": 60391
 		}
 	],
 	"tables": [
@@ -49,8 +49,8 @@
 			"rows": [
 				[
 					"better-rest",
-					"24.5 kB",
-					"9.0 kB"
+					"23.3 kB",
+					"8.6 kB"
 				],
 				[
 					"Hono",
@@ -64,8 +64,8 @@
 				],
 				[
 					"Elysia",
-					"159.8 kB",
-					"57.5 kB"
+					"163.9 kB",
+					"60.4 kB"
 				]
 			]
 		}

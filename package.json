@@ -9,20 +9,20 @@
 		"typecheck": "bun check"
 	},
 	"dependencies": {
-		"@better-rest/server": "0.7.0",
+		"@better-rest/server": "^0.8.0",
 		"@elysia/eden": "2.0.0-rc.2",
 		"@elysia/node": "2.0.0-rc.2",
 		"@hono/node-server": "2.1.13",
 		"@orpc/client": "2.0.0-beta.55",
-		"@orpc/openapi": "2.0.0-beta.55",
-		"@orpc/server": "2.0.0-beta.55",
+		"@orpc/openapi": "^2.0.0-beta.55",
+		"@orpc/server": "^2.0.0-beta.55",
 		"@standard-schema/spec": "1.1.0",
 		"@types/bun": "1.5.0",
 		"@types/node": "26.6.12",
 		"arktype": "3.0.11",
-		"elysia": "2.0.0-rc.9",
+		"elysia": "^2.0.0-rc.13",
 		"fastify": "5.12.10",
-		"hono": "5.0.5",
+		"hono": "^5.0.6",
 		"openapi-types": "13.1.1",
 		"typescript": "7.1.2"
 	}

@@ -26,10 +26,10 @@ export const router = {
 		.headers(type<{ authorization?: string }>())
 		.body(PostBody)
 		.error("UNAUTHORIZED", { status: 401 })
-		.use(async ({ headers, errors, next }) => {
-			const user = await findUser(headers.authorization);
+		.guard(async ({ errors, request }) => {
+			const user = await findUser(request.headers.get("authorization"));
 			if (!user) throw errors.UNAUTHORIZED();
-			return next({ context: { user } });
+			return { context: { user } };
 		})
 		.handler(({ context, params, query, body }) => savePost(context.user, params, query, body)),
 	extra: Object.fromEntries(
