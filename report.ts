@@ -109,7 +109,16 @@ export type HttpResults = {
 	runtimes: Partial<
 		Record<
 			"bun" | "node",
-			{ version: string; updated: string; machine: Machine; duration: string; results: HttpMeasured }
+			{
+				version: string;
+				updated: string;
+				machine: Machine;
+				duration: string;
+				/** Absent in runs from before there were rounds. */
+				rounds?: number;
+				/** The median of the rounds. */
+				results: HttpMeasured;
+			}
 		>
 	>;
 	versions: Versions;
@@ -162,7 +171,7 @@ export const httpTables = (results: HttpResults): Table[] => {
 		const run = results.runtimes[name];
 		return run ? [{ ...runtimeLabels[name], ...run }] : [];
 	});
-	const setup = (run: (typeof runs)[number]) => `${run.duration} per case, on ${describeMachine(run.machine)}`;
+	const setup = (run: (typeof runs)[number]) => `${run.rounds ? `median of ${run.rounds} rounds of ` : ""}${run.duration} per case, on ${describeMachine(run.machine)}`;
 	const shared = runs.every((run) => setup(run) === setup(runs[0]!));
 	const runtimeList = runs.map((run) => `${run.label} ${run.version}`).join(" and ");
 	const caption = shared

@@ -1,8 +1,8 @@
 {
-	"updated": "2026-12-29T00:25:25.390Z",
-	"bun": "1.5.1-canary.1+17e422faa",
+	"updated": "2026-12-30T22:58:33.406Z",
+	"bun": "1.5.1-canary.1+eb0b80c9f",
 	"versions": {
-		"better-rest": "0.8.0",
+		"better-rest": "0.9.0",
 		"oRPC": "2.0.0-beta.55",
 		"Hono": "5.0.6",
 		"@hono/node-server": "2.1.13",
@@ -14,8 +14,8 @@
 	"results": [
 		{
 			"framework": "better-rest",
-			"minifiedBytes": 23326,
-			"gzippedBytes": 8635
+			"minifiedBytes": 27026,
+			"gzippedBytes": 9864
 		},
 		{
 			"framework": "Hono",
@@ -35,7 +35,7 @@
 	],
 	"tables": [
 		{
-			"caption": "Bun 1.5.1-canary.1+17e422faa:",
+			"caption": "Bun 1.5.1-canary.1+eb0b80c9f:",
 			"headers": [
 				"Framework",
 				"Minified",
@@ -49,8 +49,8 @@
 			"rows": [
 				[
 					"better-rest",
-					"23.3 kB",
-					"8.6 kB"
+					"27.0 kB",
+					"9.9 kB"
 				],
 				[
 					"Hono",

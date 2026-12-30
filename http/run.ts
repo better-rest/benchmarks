@@ -1,7 +1,10 @@
-// Loads each framework's server with bombardier, on Bun and then on Node. Each
-// server starts once, warms up on each case for 2 seconds, and is then loaded
-// with each case in order for 10 seconds (`BENCH_DURATION`). Run with Bun.
-// Requires `bombardier` and `node` on PATH.
+// Loads each framework's server with bombardier, on Bun and on Node, in 5 rounds
+// (`BENCH_ROUNDS`). In each round every server starts once, warms up on each
+// case for a second, and is then loaded with each case for 2 seconds
+// (`BENCH_DURATION`). Every other round runs the servers in reverse, so a machine
+// that slows down over the run doesn't favor any of them. The result is the
+// median of the rounds. On Linux with `taskset`, the server has a CPU core to
+// itself. Run with Bun. Requires `bombardier` and `node` on PATH.
 //
 //   bun http/run.ts                             every case on every server
 //   bun http/run.ts json real                   chosen cases
@@ -13,6 +16,8 @@
 //
 // A run of every case on every server writes its results to results/http.json
 // and README.md. A run of chosen cases or servers only prints them.
+import { readFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import {
 	bunVersion,
 	type HttpMeasured,
@@ -60,8 +65,23 @@ const args = process.argv.slice(2);
 const check = args.includes("--check");
 const dryRun = args.includes("--dry-run");
 const filters = args.filter((arg) => !arg.startsWith("--"));
-const duration = process.env.BENCH_DURATION ?? "10s";
-const warmup = "2s";
+const duration = process.env.BENCH_DURATION ?? "2s";
+const rounds = Number(process.env.BENCH_ROUNDS ?? 5);
+if (!Number.isInteger(rounds) || rounds < 1) throw new Error("BENCH_ROUNDS must be a positive integer.");
+const warmup = "1s";
+
+// The threads of the first CPU core for the server, and the others for bombardier.
+const pinning = (() => {
+	if (process.platform !== "linux" || !Bun.which("taskset")) return undefined;
+	const siblings = readFileSync("/sys/devices/system/cpu/cpu0/topology/thread_siblings_list", "utf8").trim();
+	const server = siblings.split(",").flatMap((range) => {
+		const [from, to = from] = range.split("-").map(Number) as [number, number?];
+		return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+	});
+	const load = Array.from({ length: availableParallelism() }, (_, cpu) => cpu).filter((cpu) => !server.includes(cpu));
+	return load.length ? { server: server.join(","), load: load.join(",") } : undefined;
+})();
+const pinned = (cpus: string | undefined) => (cpus ? ["taskset", "-c", cpus] : []);
 
 const chosenCases = Object.entries(cases).filter(
 	([name]) => !filters.length || filters.some((filter) => name.includes(filter)),
@@ -89,7 +109,7 @@ const complete = !filters.length && !choices && !dryRun && !check;
 
 const startServer = async (runtime: Runtime, server: string) => {
 	if (await fetch(base).catch(() => undefined)) throw new Error(`${base} is already in use.`);
-	const child = Bun.spawn([runtimes[runtime].command, `${import.meta.dir}/${runtime}/${server}.ts`], {
+	const child = Bun.spawn([...pinned(pinning?.server), runtimes[runtime].command, `${import.meta.dir}/${runtime}/${server}.ts`], {
 		env: { ...process.env, PORT: String(port), NODE_ENV: "production" },
 		stdio: ["ignore", "inherit", "inherit"],
 	});
@@ -103,7 +123,7 @@ const startServer = async (runtime: Runtime, server: string) => {
 
 const bombardier = (time: string, { method = "GET", path, headers = {}, body }: Request) => {
 	const { success, stdout, stderr } = Bun.spawnSync([
-		"bombardier", "-d", time, "-p", "r", "-o", "json", "-m", method,
+		...pinned(pinning?.load), "bombardier", "-d", time, "-p", "r", "-o", "json", "-m", method,
 		...Object.entries(headers).flatMap(([name, value]) => ["-H", `${name}: ${value}`]),
 		...(body ? ["-b", body] : []),
 		`${base}${path}`,
@@ -112,40 +132,67 @@ const bombardier = (time: string, { method = "GET", path, headers = {}, body }: 
 	return JSON.parse(stdout.toString()).result;
 };
 
-// Requests per second by runtime, case and server.
-const measured: Partial<Record<Runtime, HttpMeasured>> = {};
-for (const { runtime, server } of targets) {
-	const name = `${runtime}/${server}`;
-	const results = (measured[runtime] ??= {});
+const median = (values: number[]) => {
+	const sorted = values.toSorted((a, b) => a - b);
+	const middle = Math.floor(sorted.length / 2);
+	return sorted.length % 2 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
+};
+
+const withServer = async (runtime: Runtime, server: string, run: () => void | Promise<void>) => {
 	const child = await startServer(runtime, server);
 	try {
-		if (check) {
-			for (const [caseName, request] of chosenCases) {
-				const response = await fetch(`${base}${request.path}`, {
-					method: request.method ?? "GET",
-					headers: request.headers,
-					body: request.body,
-				});
-				console.log(`${name.padEnd(14)} ${caseName.padEnd(15)} ${response.status} ${response.headers.get("content-type")} ${await response.text()}`);
-			}
-			continue;
-		}
-		for (const [, request] of chosenCases) bombardier(warmup, request);
-		for (const [caseName, request] of chosenCases) {
-			const result = bombardier(duration, request);
-			const expected = result.req2xx;
-			const total = ["1xx", "2xx", "3xx", "4xx", "5xx"].reduce((sum, bucket) => sum + result[`req${bucket}`], result.others);
-			if (expected === 0 || expected !== total)
-				throw new Error(`${name} / ${caseName}: ${total - expected} of ${total} responses are not 2xx`);
-			const rps = Math.round(result.rps.mean);
-			(results[caseName] ??= {})[server] = rps;
-			console.log(`${name} / ${caseName}: ${rps.toLocaleString("en-US")} req/s`);
-		}
+		await run();
 	} finally {
 		child.kill();
 		await child.exited;
 	}
+};
+
+const checkCases = async (name: string) => {
+	for (const [caseName, request] of chosenCases) {
+		const response = await fetch(`${base}${request.path}`, {
+			method: request.method ?? "GET",
+			headers: request.headers,
+			body: request.body,
+		});
+		console.log(`${name.padEnd(14)} ${caseName.padEnd(15)} ${response.status} ${response.headers.get("content-type")} ${await response.text()}`);
+	}
+};
+
+const measure = (name: string, caseName: string, request: Request) => {
+	const result = bombardier(duration, request);
+	const total = ["1xx", "2xx", "3xx", "4xx", "5xx"].reduce((sum, bucket) => sum + result[`req${bucket}`], result.others);
+	if (result.req2xx === 0 || result.req2xx !== total)
+		throw new Error(`${name} / ${caseName}: ${total - result.req2xx} of ${total} responses are not 2xx`);
+	return result.rps.mean as number;
+};
+
+// Requests per second by server and case, one for each round.
+const samples: Record<string, Record<string, number[]>> = {};
+for (let round = 0; round < (check ? 1 : rounds); round++) {
+	if (!check) console.log(`Round ${round + 1} of ${rounds}`);
+	for (const { runtime, server } of round % 2 ? targets.toReversed() : targets) {
+		const name = `${runtime}/${server}`;
+		await withServer(runtime, server, async () => {
+			if (check) return checkCases(name);
+			for (const [, request] of chosenCases) bombardier(warmup, request);
+			for (const [caseName, request] of chosenCases)
+				((samples[name] ??= {})[caseName] ??= []).push(measure(name, caseName, request));
+		});
+	}
 }
+
+// The medians, by runtime, case and server.
+const measured: Partial<Record<Runtime, HttpMeasured>> = {};
+if (!check)
+	for (const { runtime, server } of targets)
+		for (const [caseName] of chosenCases) {
+			const values = samples[`${runtime}/${server}`]![caseName]!;
+			const rps = Math.round(median(values));
+			((measured[runtime] ??= {})[caseName] ??= {})[server] = rps;
+			const spread = ((Math.max(...values) / Math.min(...values) - 1) * 100).toFixed(1);
+			console.log(`${runtime}/${server} / ${caseName}: ${rps.toLocaleString("en-US")} req/s, rounds within ${spread}%`);
+		}
 
 if (!check) {
 	const byRuntime = (Object.keys(measured) as Runtime[]).map(
@@ -162,7 +209,7 @@ if (!check) {
 			runtimes: Object.fromEntries(
 				(Object.keys(measured) as Runtime[]).map((runtime) => [
 					runtime,
-					{ version: runtimeVersions[runtime], updated, machine: machine(), duration, results: measured[runtime]! },
+					{ version: runtimeVersions[runtime], updated, machine: machine(), duration, rounds, results: measured[runtime]! },
 				]),
 			),
 			versions: await versions(),

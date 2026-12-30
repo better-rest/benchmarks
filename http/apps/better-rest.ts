@@ -23,7 +23,6 @@ export const router = {
 		.put("/orgs/:orgId/posts/:postId")
 		.params(PostParams)
 		.query(PostQuery)
-		.headers(type<{ authorization?: string }>())
 		.body(PostBody)
 		.error("UNAUTHORIZED", { status: 401 })
 		.guard(async ({ errors, request }) => {

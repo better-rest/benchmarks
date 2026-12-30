@@ -43,7 +43,7 @@ frameworks, or with `--check`, prints its tables and writes nothing.
 
 | Framework | Version |
 | --- | --- |
-| better-rest | 0.8.0 |
+| better-rest | 0.9.0 |
 | oRPC | 2.0.0-beta.55 |
 | Hono | 5.0.6 (`@hono/node-server` 2.1.13) |
 | Elysia | 2.0.0-rc.13 (`@elysia/eden` 2.0.0-rc.2, `@elysia/node` 2.0.0-rc.2) |
@@ -61,13 +61,15 @@ it, along with:
 
 - **`baseline`:** the runtime's own server (Bun's routes, or `node:http`)
   doing each case's reading and writing with no framework and no validation,
-  the floor for the frameworks' overhead.
+  about the floor for the frameworks' overhead.
 - **Fastify** on Node only.
 
-`http/run.ts` runs every server on Bun, then on Node. Each server starts
-once, warms up on each case for 2 seconds, and is then loaded with each case
-in order by [bombardier](https://github.com/codesenberg/bombardier) for 10
-seconds (set `BENCH_DURATION`). Requires `bombardier` and `node` on `PATH`.
+`http/run.ts` runs every server on Bun and on Node in 5 rounds (set
+`BENCH_ROUNDS`), and the results are the medians. In each round a server starts
+once, warms up on each case for a second, and is then loaded with each case in
+order by [bombardier](https://github.com/codesenberg/bombardier) for 2 seconds
+(set `BENCH_DURATION`). Every other round runs the servers in reverse. On Linux,
+the server has a CPU core to itself. Requires `bombardier` and `node` on `PATH`.
 
 - Arguments filter the cases: `bun run bench:http json real`.
 - `--servers=` chooses servers by file name: `better-rest` on both runtimes,
@@ -94,21 +96,21 @@ Every server also registers 50 routes that are never requested, except the
 
 <!-- results:http -->
 
-Requests per second, Bun 1.5.1-canary.1+17e422faa and Node 26.15.0, 10s per case, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.9-1-cachyos.
+Requests per second, Bun 1.5.1-canary.1+eb0b80c9f and Node 26.15.0, median of 5 rounds of 2s per case, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.9-1-cachyos.
 
 | Framework | Runtime | Average | `plaintext` | `params + query` | `json` | `real world` |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Bun | Bun | 133,106 | 168,768 | 137,711 | 129,312 | 96,634 |
-| Elysia | Bun | 127,516 | 168,747 | 137,617 | 124,873 | 78,828 |
-| better-rest | Bun | 115,974 | 153,624 | 132,643 | 112,934 | 64,695 |
-| Hono | Bun | 112,561 | 157,602 | 130,888 | 107,153 | 54,600 |
-| node:http | Node | 77,451 | 101,868 | 92,347 | 65,912 | 49,675 |
-| Fastify | Node | 70,960 | 95,719 | 90,675 | 58,866 | 38,580 |
-| better-rest | Node | 70,175 | 97,777 | 88,370 | 56,412 | 38,139 |
-| Elysia | Node | 64,368 | 92,935 | 78,097 | 56,469 | 29,970 |
-| Hono | Node | 56,906 | 90,029 | 64,765 | 48,482 | 24,349 |
-| oRPC | Bun | 45,905 | 58,969 | 45,359 | 49,580 | 29,711 |
-| oRPC | Node | 23,887 | 22,336 | 19,604 | 32,338 | 21,269 |
+| Bun | Bun | 138,647 | 175,788 | 149,639 | 130,506 | 98,655 |
+| Elysia | Bun | 127,788 | 168,997 | 137,481 | 121,868 | 82,805 |
+| better-rest | Bun | 119,443 | 157,906 | 136,606 | 113,884 | 69,377 |
+| Hono | Bun | 114,031 | 159,585 | 134,123 | 106,307 | 56,107 |
+| node:http | Node | 79,950 | 106,835 | 94,235 | 68,768 | 49,961 |
+| Fastify | Node | 71,970 | 96,888 | 90,963 | 59,296 | 40,732 |
+| better-rest | Node | 71,500 | 97,114 | 89,569 | 59,925 | 39,390 |
+| Elysia | Node | 63,451 | 92,456 | 76,674 | 55,911 | 28,763 |
+| Hono | Node | 58,657 | 91,046 | 67,877 | 50,845 | 24,859 |
+| oRPC | Bun | 46,341 | 57,887 | 46,842 | 49,654 | 30,981 |
+| oRPC | Node | 24,481 | 22,178 | 19,786 | 33,897 | 22,063 |
 
 <!-- /results:http -->
 
@@ -137,17 +139,17 @@ Check time, TypeScript 7.1.2, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3
 
 | Routes | better-rest | oRPC | Hono | Elysia |
 | --- | ---: | ---: | ---: | ---: |
-| 150 | 0.09 s | 0.03 s | 0.18 s | 0.09 s |
-| 600 | 0.33 s | 0.11 s | 0.70 s | 0.36 s |
-| 3,000 | 1.68 s | 0.53 s | 11.07 s | 2.05 s |
+| 150 | 0.10 s | 0.03 s | 0.18 s | 0.09 s |
+| 600 | 0.33 s | 0.11 s | 0.70 s | 0.37 s |
+| 3,000 | 1.67 s | 0.53 s | 11.16 s | 2.04 s |
 
 Instantiations per route:
 
 | Routes | better-rest | oRPC | Hono | Elysia |
 | --- | ---: | ---: | ---: | ---: |
-| 150 | 1,275 | 250 | 3,131 | 1,271 |
-| 600 | 1,257 | 241 | 2,495 | 1,279 |
-| 3,000 | 1,251 | 238 | 2,512 | 1,415 |
+| 150 | 1,234 | 250 | 3,131 | 1,271 |
+| 600 | 1,216 | 241 | 2,495 | 1,279 |
+| 3,000 | 1,211 | 238 | 2,512 | 1,415 |
 
 <!-- /results:typecheck -->
 
@@ -159,11 +161,11 @@ its AOT plugin. Sizes exclude the validation library.
 
 <!-- results:bundle -->
 
-Bun 1.5.1-canary.1+17e422faa:
+Bun 1.5.1-canary.1+eb0b80c9f:
 
 | Framework | Minified | Gzipped |
 | --- | ---: | ---: |
-| better-rest | 23.3 kB | 8.6 kB |
+| better-rest | 27.0 kB | 9.9 kB |
 | Hono | 25.5 kB | 10.1 kB |
 | oRPC | 51.8 kB | 17.1 kB |
 | Elysia | 163.9 kB | 60.4 kB |

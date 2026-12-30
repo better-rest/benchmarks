@@ -1,9 +1,18 @@
 // Bun's own routes doing each case's reading and writing, with no framework
-// and no validation: the floor for the frameworks' overhead.
+// and no validation, the way that's fast on Bun: about the floor for the
+// frameworks' overhead.
 import type { PostBody } from "../schemas.ts";
 import { extraPaths, findUser, port, savePost } from "../shared.ts";
 
-const query = ({ url }: Request) => new URLSearchParams(url.slice(url.indexOf("?") + 1));
+// Faster than `URLSearchParams`.
+const readQuery = ({ url }: Request, name: string) => {
+	for (const pair of url.slice(url.indexOf("?") + 1).split("&")) {
+		if (!pair.startsWith(`${name}=`)) continue;
+		const value = pair.slice(name.length + 1);
+		return /[%+]/.test(value) ? decodeURIComponent(value.replaceAll("+", " ")) : value;
+	}
+	return null;
+};
 
 const extra = ({ params }: Bun.BunRequest) => Response.json(params);
 
@@ -13,10 +22,12 @@ Bun.serve({
 	routes: {
 		...Object.fromEntries(extraPaths.map((path) => [path, { GET: extra, PUT: extra }])),
 		"/": () => new Response("Hello, World!"),
-		"/id/:id": (request: Bun.BunRequest<"/id/:id">) =>
-			new Response(`${request.params.id} ${query(request).get("name")}`, {
-				headers: { "x-powered-by": "benchmark" },
-			}),
+		"/id/:id": (request: Bun.BunRequest<"/id/:id">) => {
+			const response = new Response(`${request.params.id} ${readQuery(request, "name")}`);
+			// Faster than creating the response with them.
+			response.headers.set("x-powered-by", "benchmark");
+			return response;
+		},
 		"/json": { POST: async (request: Request) => Response.json(await request.json()) },
 		"/orgs/:orgId/posts/:postId": {
 			PUT: async (request: Bun.BunRequest<"/orgs/:orgId/posts/:postId">) => {
@@ -27,7 +38,7 @@ Bun.serve({
 					await savePost(
 						user,
 						{ orgId, postId: Number(postId) },
-						{ version: Number(query(request).get("version")) },
+						{ version: Number(readQuery(request, "version")) },
 						(await request.json()) as typeof PostBody.infer,
 					),
 				);

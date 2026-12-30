@@ -1,92 +1,94 @@
 {
 	"runtimes": {
 		"bun": {
-			"version": "1.5.1-canary.1+17e422faa",
-			"updated": "2026-12-29T00:25:05.922Z",
+			"version": "1.5.1-canary.1+eb0b80c9f",
+			"updated": "2026-12-30T22:58:13.763Z",
 			"machine": {
 				"cpu": "AMD Ryzen 7 5700X3D 8-Core Processor",
 				"cores": 16,
 				"os": "linux 7.3.9-1-cachyos"
 			},
-			"duration": "10s",
+			"duration": "2s",
+			"rounds": 5,
 			"results": {
 				"plaintext": {
-					"baseline": 168768,
-					"better-rest": 153624,
-					"elysia": 168747,
-					"hono": 157602,
-					"orpc": 58969
+					"baseline": 175788,
+					"better-rest": 157906,
+					"elysia": 168997,
+					"hono": 159585,
+					"orpc": 57887
 				},
 				"params + query": {
-					"baseline": 137711,
-					"better-rest": 132643,
-					"elysia": 137617,
-					"hono": 130888,
-					"orpc": 45359
+					"baseline": 149639,
+					"better-rest": 136606,
+					"elysia": 137481,
+					"hono": 134123,
+					"orpc": 46842
 				},
 				"json": {
-					"baseline": 129312,
-					"better-rest": 112934,
-					"elysia": 124873,
-					"hono": 107153,
-					"orpc": 49580
+					"baseline": 130506,
+					"better-rest": 113884,
+					"elysia": 121868,
+					"hono": 106307,
+					"orpc": 49654
 				},
 				"real world": {
-					"baseline": 96634,
-					"better-rest": 64695,
-					"elysia": 78828,
-					"hono": 54600,
-					"orpc": 29711
+					"baseline": 98655,
+					"better-rest": 69377,
+					"elysia": 82805,
+					"hono": 56107,
+					"orpc": 30981
 				}
 			}
 		},
 		"node": {
 			"version": "26.15.0",
-			"updated": "2026-12-29T00:25:05.922Z",
+			"updated": "2026-12-30T22:58:13.763Z",
 			"machine": {
 				"cpu": "AMD Ryzen 7 5700X3D 8-Core Processor",
 				"cores": 16,
 				"os": "linux 7.3.9-1-cachyos"
 			},
-			"duration": "10s",
+			"duration": "2s",
+			"rounds": 5,
 			"results": {
 				"plaintext": {
-					"baseline": 101868,
-					"better-rest": 97777,
-					"elysia": 92935,
-					"hono": 90029,
-					"orpc": 22336,
-					"fastify": 95719
+					"baseline": 106835,
+					"better-rest": 97114,
+					"elysia": 92456,
+					"hono": 91046,
+					"orpc": 22178,
+					"fastify": 96888
 				},
 				"params + query": {
-					"baseline": 92347,
-					"better-rest": 88370,
-					"elysia": 78097,
-					"hono": 64765,
-					"orpc": 19604,
-					"fastify": 90675
+					"baseline": 94235,
+					"better-rest": 89569,
+					"elysia": 76674,
+					"hono": 67877,
+					"orpc": 19786,
+					"fastify": 90963
 				},
 				"json": {
-					"baseline": 65912,
-					"better-rest": 56412,
-					"elysia": 56469,
-					"hono": 48482,
-					"orpc": 32338,
-					"fastify": 58866
+					"baseline": 68768,
+					"better-rest": 59925,
+					"elysia": 55911,
+					"hono": 50845,
+					"orpc": 33897,
+					"fastify": 59296
 				},
 				"real world": {
-					"baseline": 49675,
-					"better-rest": 38139,
-					"elysia": 29970,
-					"hono": 24349,
-					"orpc": 21269,
-					"fastify": 38580
+					"baseline": 49961,
+					"better-rest": 39390,
+					"elysia": 28763,
+					"hono": 24859,
+					"orpc": 22063,
+					"fastify": 40732
 				}
 			}
 		}
 	},
 	"versions": {
-		"better-rest": "0.8.0",
+		"better-rest": "0.9.0",
 		"oRPC": "2.0.0-beta.55",
 		"Hono": "5.0.6",
 		"@hono/node-server": "2.1.13",
@@ -97,7 +99,7 @@
 	},
 	"tables": [
 		{
-			"caption": "Requests per second, Bun 1.5.1-canary.1+17e422faa and Node 26.15.0, 10s per case, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.9-1-cachyos.",
+			"caption": "Requests per second, Bun 1.5.1-canary.1+eb0b80c9f and Node 26.15.0, median of 5 rounds of 2s per case, on AMD Ryzen 7 5700X3D 8-Core Processor, linux 7.3.9-1-cachyos.",
 			"headers": [
 				"Framework",
 				"Runtime",
@@ -128,101 +130,101 @@
 				[
 					"Bun",
 					"Bun",
-					"133,106",
-					"168,768",
-					"137,711",
-					"129,312",
-					"96,634"
+					"138,647",
+					"175,788",
+					"149,639",
+					"130,506",
+					"98,655"
 				],
 				[
 					"Elysia",
 					"Bun",
-					"127,516",
-					"168,747",
-					"137,617",
-					"124,873",
-					"78,828"
+					"127,788",
+					"168,997",
+					"137,481",
+					"121,868",
+					"82,805"
 				],
 				[
 					"better-rest",
 					"Bun",
-					"115,974",
-					"153,624",
-					"132,643",
-					"112,934",
-					"64,695"
+					"119,443",
+					"157,906",
+					"136,606",
+					"113,884",
+					"69,377"
 				],
 				[
 					"Hono",
 					"Bun",
-					"112,561",
-					"157,602",
-					"130,888",
-					"107,153",
-					"54,600"
+					"114,031",
+					"159,585",
+					"134,123",
+					"106,307",
+					"56,107"
 				],
 				[
 					"node:http",
 					"Node",
-					"77,451",
-					"101,868",
-					"92,347",
-					"65,912",
-					"49,675"
+					"79,950",
+					"106,835",
+					"94,235",
+					"68,768",
+					"49,961"
 				],
 				[
 					"Fastify",
 					"Node",
-					"70,960",
-					"95,719",
-					"90,675",
-					"58,866",
-					"38,580"
+					"71,970",
+					"96,888",
+					"90,963",
+					"59,296",
+					"40,732"
 				],
 				[
 					"better-rest",
 					"Node",
-					"70,175",
-					"97,777",
-					"88,370",
-					"56,412",
-					"38,139"
+					"71,500",
+					"97,114",
+					"89,569",
+					"59,925",
+					"39,390"
 				],
 				[
 					"Elysia",
 					"Node",
-					"64,368",
-					"92,935",
-					"78,097",
-					"56,469",
-					"29,970"
+					"63,451",
+					"92,456",
+					"76,674",
+					"55,911",
+					"28,763"
 				],
 				[
 					"Hono",
 					"Node",
-					"56,906",
-					"90,029",
-					"64,765",
-					"48,482",
-					"24,349"
+					"58,657",
+					"91,046",
+					"67,877",
+					"50,845",
+					"24,859"
 				],
 				[
 					"oRPC",
 					"Bun",
-					"45,905",
-					"58,969",
-					"45,359",
-					"49,580",
-					"29,711"
+					"46,341",
+					"57,887",
+					"46,842",
+					"49,654",
+					"30,981"
 				],
 				[
 					"oRPC",
 					"Node",
-					"23,887",
-					"22,336",
-					"19,604",
-					"32,338",
-					"21,269"
+					"24,481",
+					"22,178",
+					"19,786",
+					"33,897",
+					"22,063"
 				]
 			]
 		}
